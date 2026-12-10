@@ -69,8 +69,11 @@ contract/access.
 2. **Design.** Coverage matrix: operation → method/path/version, auth/scopes, path/query/body
    inputs, list/item outputs, pagination/errors/limits → component. Keep omissions/provider limits
    visible. First-class actions/searches; universal API-call is fallback,
-   universal-only/connection-only explicitly scoped/labeled. Selectors/dependent inputs/dynamic
-   schemas → RPCs, not bare IDs; selector ≠ output schema. Polling state ≠ webhook lifecycle:
+   universal-only/connection-only explicitly scoped/labeled. Optional Endpoints-first apps may layer
+   Search/Action/Trigger/Universal modules over sibling Endpoints with per-parameter JSON Schema
+   inputs (see [SDK Endpoints](references/sdk-endpoints.md#3a-building-modules-on-top-of-endpoints-endpoints-first-pattern)
+   and the [ohmyho.st example](examples/app-examples/ohmyhost/README.md)); RPCs still use Base HTTP
+   requests directly. Selectors/dependent inputs/dynamic schemas → RPCs, not bare IDs; selector ≠ output schema. Polling state ≠ webhook lifecycle:
    registration/verification/events/deletion belong together. App helpers use the documented
    runtime. Reuse verified components where authorized; corrections stay grounded.
 3. **Build.** Dependencies first: app → Base → connections/functions → RPCs/webhooks →

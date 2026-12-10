@@ -1,0 +1,15 @@
+{
+  "endpoint": "createDatabaseWatch",
+  "input": {
+    "projectId": "{{parameters.project_id}}",
+    "environment": "{{parameters.environment}}",
+    "schema": "{{parameters.schema}}",
+    "table": "{{parameters.table}}",
+    "columns": "{{parameters.columns}}",
+    "operations": "{{parameters.operations}}",
+    "idempotencyKey": "{{parameters.idempotency_key}}"
+  },
+  "response": {
+    "output": "{{body}}"
+  }
+}

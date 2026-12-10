@@ -1,0 +1,48 @@
+[
+  {
+    "name": "id",
+    "type": "text",
+    "label": "Watch ID"
+  },
+  {
+    "name": "environment",
+    "type": "text",
+    "label": "Environment"
+  },
+  {
+    "name": "schema",
+    "type": "text",
+    "label": "Schema"
+  },
+  {
+    "name": "table",
+    "type": "text",
+    "label": "Table"
+  },
+  {
+    "name": "columns",
+    "type": "array",
+    "label": "Columns",
+    "spec": {
+      "type": "text"
+    }
+  },
+  {
+    "name": "operations",
+    "type": "array",
+    "label": "Operations",
+    "spec": {
+      "type": "text"
+    }
+  },
+  {
+    "name": "topic",
+    "type": "text",
+    "label": "Topic"
+  },
+  {
+    "name": "event_type",
+    "type": "text",
+    "label": "Event type"
+  }
+]

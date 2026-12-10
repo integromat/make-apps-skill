@@ -1,0 +1,14 @@
+{
+  "url": "/v1/projects",
+  "method": "GET",
+  "qs": {
+    "limit": 100
+  },
+  "response": {
+    "iterate": "{{body.items}}",
+    "output": {
+      "label": "{{item.name}} ({{item.region}}, {{item.data_mode}})",
+      "value": "{{item.id}}"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "url": "/v1/projects/{{encodeURL(parameters.projectId)}}/database/watches",
+  "method": "POST",
+  "headers": {
+    "Content-Type": "application/json",
+    "Idempotency-Key": "{{parameters.idempotencyKey}}"
+  },
+  "body": {
+    "environment": "{{parameters.environment}}",
+    "schema": "{{ifempty(parameters.schema, 'public')}}",
+    "table": "{{parameters.table}}",
+    "columns": "{{parameters.columns}}",
+    "operations": "{{if(length(parameters.operations) > 0, parameters.operations, undefined)}}"
+  },
+  "response": {
+    "output": "{{body}}",
+    "error": {
+      "message": "{{body.detail}}"
+    }
+  }
+}

@@ -1,0 +1,63 @@
+[
+  {
+    "endpoint": "getSqlExport",
+    "input": {
+      "projectId": "{{parameters.project_id}}",
+      "exportId": "{{parameters.export_id}}"
+    },
+    "response": {
+      "temp": {
+        "id": "{{body.id}}",
+        "project_id": "{{body.project_id}}",
+        "state": "{{body.state}}",
+        "requested_at": "{{body.requested_at}}",
+        "next_request_at": "{{body.next_request_at}}",
+        "next_poll_after_seconds": "{{body.next_poll_after_seconds}}",
+        "error": "{{body.error}}",
+        "archive": "{{body.archive}}"
+      },
+      "output": {
+        "id": "{{body.id}}",
+        "project_id": "{{body.project_id}}",
+        "state": "{{body.state}}",
+        "requested_at": "{{body.requested_at}}",
+        "next_request_at": "{{body.next_request_at}}",
+        "next_poll_after_seconds": "{{body.next_poll_after_seconds}}",
+        "error": "{{body.error}}",
+        "archive": "{{body.archive}}"
+      }
+    }
+  },
+  {
+    "endpoint": "createSqlExportDownloadLink",
+    "condition": "{{parameters.include_download_url == true && temp.state === 'succeeded' && temp.archive && temp.archive.expires_at >= formatDate(addHours(now, 24), 'YYYY-MM-DDTHH:mm:ss', 'UTC')}}",
+    "input": {
+      "projectId": "{{parameters.project_id}}",
+      "exportId": "{{parameters.export_id}}"
+    },
+    "log": {
+      "sanitize": [
+        "request.headers.authorization",
+        "response.body.download_url"
+      ]
+    },
+    "response": {
+      "output": {
+        "id": "{{temp.id}}",
+        "project_id": "{{temp.project_id}}",
+        "state": "{{temp.state}}",
+        "requested_at": "{{temp.requested_at}}",
+        "next_request_at": "{{temp.next_request_at}}",
+        "next_poll_after_seconds": "{{temp.next_poll_after_seconds}}",
+        "error": "{{temp.error}}",
+        "archive": {
+          "sha256": "{{temp.archive.sha256}}",
+          "size_bytes": "{{temp.archive.size_bytes}}",
+          "expires_at": "{{temp.archive.expires_at}}",
+          "download_url": "{{body.download_url}}",
+          "download_expires_at": "{{body.download_expires_at}}"
+        }
+      }
+    }
+  }
+]

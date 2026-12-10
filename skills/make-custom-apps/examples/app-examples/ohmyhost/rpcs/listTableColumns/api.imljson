@@ -1,0 +1,25 @@
+{
+  "url": "/v1/projects/{{encodeURL(parameters.project_id)}}/database/sql",
+  "method": "POST",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "environment": "{{parameters.environment}}",
+    "mode": "read",
+    "sql": "SELECT column_name, data_type FROM information_schema.columns WHERE table_schema = $1 AND table_name = $2 ORDER BY ordinal_position",
+    "params": [
+      "{{ifempty(parameters.schema, 'public')}}",
+      "{{parameters.table}}"
+    ],
+    "transaction": true,
+    "max_rows": 200
+  },
+  "response": {
+    "iterate": "{{body.statements[1].rows}}",
+    "output": {
+      "label": "{{item.column_name}} ({{item.data_type}})",
+      "value": "{{item.column_name}}"
+    }
+  }
+}

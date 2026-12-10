@@ -1,0 +1,111 @@
+[
+  {
+    "name": "projectId",
+    "type": "json",
+    "label": "Project ID",
+    "required": true,
+    "schema": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    }
+  },
+  {
+    "name": "environment",
+    "type": "json",
+    "label": "Environment",
+    "required": true,
+    "schema": {
+      "type": "string",
+      "enum": [
+        "dev",
+        "prod"
+      ]
+    }
+  },
+  {
+    "name": "mode",
+    "type": "json",
+    "label": "Role mode",
+    "required": false,
+    "schema": {
+      "type": "string",
+      "enum": [
+        "read",
+        "write",
+        "admin"
+      ],
+      "description": "read runs as the read-only role, write runs as the application runtime role, and admin runs as the migration/schema-owner role with post-DDL grant sync."
+    }
+  },
+  {
+    "name": "sql",
+    "type": "json",
+    "label": "SQL",
+    "help": "PostgreSQL statement(s), up to 262144 bytes.",
+    "required": true,
+    "schema": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 262144,
+      "description": "One or more PostgreSQL statements (at most 256 KiB UTF-8, LF line endings)."
+    }
+  },
+  {
+    "name": "params",
+    "type": "json",
+    "label": "Positional parameters",
+    "help": "Optional array of values for $1, $2, ...",
+    "required": false,
+    "schema": {
+      "type": "array",
+      "maxItems": 100,
+      "description": "Positional parameters ($1, $2, ...) for a single parameterized SQL statement.",
+      "items": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "array",
+            "items": {}
+          },
+          {
+            "type": "object",
+            "additionalProperties": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "transaction",
+    "type": "json",
+    "label": "Run inside a transaction",
+    "required": false,
+    "schema": {
+      "type": "boolean",
+      "description": "Wrap execution in an explicit transaction (required for read mode; set false only for write/admin statements like CREATE INDEX CONCURRENTLY)."
+    }
+  },
+  {
+    "name": "maxRows",
+    "type": "json",
+    "label": "Max rows per statement",
+    "required": false,
+    "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000,
+      "description": "Maximum rows returned per statement."
+    }
+  }
+]

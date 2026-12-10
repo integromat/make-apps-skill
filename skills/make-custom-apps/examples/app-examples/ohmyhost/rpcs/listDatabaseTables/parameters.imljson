@@ -1,0 +1,21 @@
+[
+  {
+    "name": "project_id",
+    "type": "text",
+    "label": "Project ID",
+    "required": true
+  },
+  {
+    "name": "environment",
+    "type": "text",
+    "label": "Environment",
+    "required": true
+  },
+  {
+    "name": "schema",
+    "type": "text",
+    "label": "Schema",
+    "required": false,
+    "default": "public"
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "url": "{{parameters.path}}",
+  "method": "{{parameters.method}}",
+  "qs": "{{ifempty(parameters.qs, undefined)}}",
+  "headers": {
+    "{{...}}": "{{parameters.headers}}"
+  },
+  "body": "{{ifempty(parameters.body, undefined)}}",
+  "condition": "{{substring(parameters.path, 0, 4) === '/v1/'}}",
+  "response": {
+    "output": {
+      "statusCode": "{{statusCode}}",
+      "headers": "{{headers}}",
+      "body": "{{body}}"
+    }
+  }
+}

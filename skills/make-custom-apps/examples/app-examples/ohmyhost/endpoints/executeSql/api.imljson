@@ -1,0 +1,21 @@
+{
+  "url": "/v1/projects/{{encodeURL(parameters.projectId)}}/database/sql",
+  "method": "POST",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "environment": "{{parameters.environment}}",
+    "mode": "{{ifempty(parameters.mode, 'read')}}",
+    "sql": "{{parameters.sql}}",
+    "params": "{{ifempty(parameters.params, undefined)}}",
+    "transaction": "{{ifempty(parameters.transaction, true)}}",
+    "max_rows": "{{ifempty(parameters.maxRows, 200)}}"
+  },
+  "response": {
+    "output": "{{body}}",
+    "error": {
+      "message": "{{if(body.sql_diagnostic, body.sql_diagnostic.message, body.detail)}}"
+    }
+  }
+}

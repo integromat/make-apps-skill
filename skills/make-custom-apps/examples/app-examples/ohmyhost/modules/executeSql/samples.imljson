@@ -1,0 +1,22 @@
+{
+  "environment": "dev",
+  "mode": "read",
+  "transaction": true,
+  "statements": [
+    {
+      "index": 0,
+      "command": "SELECT",
+      "row_count": 1,
+      "columns": [
+        "ok"
+      ],
+      "rows": [
+        {
+          "ok": 1
+        }
+      ],
+      "truncated": false
+    }
+  ],
+  "duration_ms": 14
+}

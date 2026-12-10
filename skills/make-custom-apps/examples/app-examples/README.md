@@ -2,7 +2,7 @@
 
 Two kinds of material live here, and they carry different evidence:
 
-- **Four focused teaching examples** (below): small section sets written for this library. They are **teaching sections, not deployable apps**; the folder layout is a local convention, not an official Make SDK project layout. Map each file to the section its README names, and treat component linking as a separate editor or API step.
+- **Five focused teaching examples** (below): small section sets written for this library. They are **teaching sections, not deployable apps**; the folder layout is a local convention, not an official Make SDK project layout. Map each file to the section its README names, and treat component linking as a separate editor or API step.
 - **Fifteen privacy-normalized historical reference exports** (further below): whole-app exports of earlier Make custom apps, kept as reading material. They are supplied as reference data, with per-app setup, dependency, alias and validation limits in each README; no standalone or live provider validation is claimed.
 
 Back to the [examples index](../README.md). Topic guidance lives in the [current-knowledge index](../current-knowledge/README.md); the [copied snippets](../copied-snippets/README.md) and the [custom IML helper](../custom-iml/README.md) stay beside this folder.
@@ -11,6 +11,7 @@ Back to the [examples index](../README.md). Topic guidance lives in the [current
 
 | Example | Teaches | Status |
 | --- | --- | --- |
+| [ohmyho.st Endpoints-first](ohmyhost/README.md) | Endpoints-first modules delegating via `endpoint`/`input`, per-parameter JSON Schema (`type: "json"`), 2-step compound action (`getSqlExport`), `arbitraryCall`, cascading Base-backed RPCs (`statements[1].rows`) | Public-API teaching slice; statically validated only in this repo |
 | [GitHub search](github-search/README.md) | Search inputs, output interface, one-based pagination; plus a typed `@makehq/sdk` script that creates a private app and reads each section back | Public-read section example. The SDK script is tested against mocks only and has not been run live |
 | [GitHub polling](github-polling/README.md) | Date/ID ordering and Epoch overrides | Public-read section example |
 | [Dropbox OAuth2](dropbox-oauth/README.md) | Authorization code, refresh, connection info | Credentials required |

@@ -1,0 +1,27 @@
+[
+  {
+    "name": "environment",
+    "type": "text",
+    "label": "Environment"
+  },
+  {
+    "name": "mode",
+    "type": "text",
+    "label": "Mode"
+  },
+  {
+    "name": "transaction",
+    "type": "boolean",
+    "label": "Transaction"
+  },
+  {
+    "name": "statements",
+    "type": "array",
+    "label": "Statements"
+  },
+  {
+    "name": "duration_ms",
+    "type": "uinteger",
+    "label": "Duration (ms)"
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "url": "/v1/projects/{{encodeURL(parameters.projectId)}}/exports/{{encodeURL(parameters.exportId)}}",
+  "method": "GET",
+  "response": {
+    "output": "{{body}}"
+  }
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "name": "project_id",
+    "type": "text",
+    "label": "Project ID",
+    "required": true
+  },
+  {
+    "name": "environment",
+    "type": "text",
+    "label": "Environment",
+    "required": true
+  }
+]

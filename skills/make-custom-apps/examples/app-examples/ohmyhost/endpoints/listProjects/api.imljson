@@ -1,0 +1,11 @@
+{
+  "url": "/v1/projects",
+  "method": "GET",
+  "qs": {
+    "limit": "{{ifempty(parameters.limit, undefined)}}",
+    "cursor": "{{ifempty(parameters.cursor, undefined)}}"
+  },
+  "response": {
+    "output": "{{body}}"
+  }
+}

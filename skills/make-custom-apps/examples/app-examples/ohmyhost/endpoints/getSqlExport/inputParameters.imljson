@@ -1,0 +1,22 @@
+[
+  {
+    "name": "projectId",
+    "type": "json",
+    "label": "Project ID",
+    "required": true,
+    "schema": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    }
+  },
+  {
+    "name": "exportId",
+    "type": "json",
+    "label": "Export ID",
+    "required": true,
+    "schema": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    }
+  }
+]

@@ -1,0 +1,70 @@
+[
+  {
+    "name": "id",
+    "type": "text",
+    "label": "Export ID"
+  },
+  {
+    "name": "project_id",
+    "type": "text",
+    "label": "Project ID"
+  },
+  {
+    "name": "state",
+    "type": "text",
+    "label": "State"
+  },
+  {
+    "name": "requested_at",
+    "type": "date",
+    "label": "Requested at"
+  },
+  {
+    "name": "next_request_at",
+    "type": "date",
+    "label": "Next request at"
+  },
+  {
+    "name": "next_poll_after_seconds",
+    "type": "uinteger",
+    "label": "Next poll after (seconds)"
+  },
+  {
+    "name": "error",
+    "type": "collection",
+    "label": "Error",
+    "spec": []
+  },
+  {
+    "name": "archive",
+    "type": "collection",
+    "label": "Archive",
+    "spec": [
+      {
+        "name": "sha256",
+        "type": "text",
+        "label": "Archive SHA-256"
+      },
+      {
+        "name": "size_bytes",
+        "type": "uinteger",
+        "label": "Archive size (bytes)"
+      },
+      {
+        "name": "expires_at",
+        "type": "date",
+        "label": "Archive expires at"
+      },
+      {
+        "name": "download_url",
+        "type": "url",
+        "label": "Download URL"
+      },
+      {
+        "name": "download_expires_at",
+        "type": "date",
+        "label": "Download expires at"
+      }
+    ]
+  }
+]

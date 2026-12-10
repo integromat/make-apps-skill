@@ -1,0 +1,13 @@
+{
+  "endpoint": "arbitraryCall",
+  "input": {
+    "path": "{{parameters.url}}",
+    "method": "{{parameters.method}}",
+    "qs": "{{if(length(parameters.qs) > 0, toCollection(parameters.qs, 'key', 'value'), undefined)}}",
+    "headers": "{{if(length(parameters.headers) > 0, toCollection(parameters.headers, 'key', 'value'), undefined)}}",
+    "body": "{{if(length(parameters.body) > 0, parseJSON(parameters.body), undefined)}}"
+  },
+  "response": {
+    "output": "{{body}}"
+  }
+}

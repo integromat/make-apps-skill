@@ -39,7 +39,62 @@ are likewise preserved.
 Use a small RPC-compatible communication block. Map each input to its actual path/query/header/body field;
 reuse Base authentication/error handling and verified app helpers. Keep regular operations provider-faithful
 rather than adding convenience calls or undocumented reshaping. For GraphQL, use a fixed operation document
-and schema-grounded variables; check errors inside HTTP 200 responses.
+and schema-grounded variables; check errors inside HTTP 200 responses. Note that [endpoint-api.json](editor-schemas/endpoint-api.json)
+forbids the `endpoint` directive inside an Endpoint's own `api` section (one delegation level only).
+
+### JSON Schema in Endpoint `inputParameters` (`type: "json"`)
+
+[parameters.json](editor-schemas/parameters.json) supports `"type": "json"` paired with a Draft-07 `"schema"` object.
+For Endpoint `inputParameters`, prefer **per-parameter** JSON Schema entries so callers and `api.imljson` stay flat (`{{parameters.limit}}`, `{{parameters.headers}}`):
+
+```json
+[
+  {
+    "name": "limit",
+    "type": "json",
+    "label": "Limit",
+    "required": false,
+    "schema": { "type": "integer", "minimum": 1, "maximum": 100 }
+  },
+  {
+    "name": "headers",
+    "type": "json",
+    "label": "Extra headers",
+    "required": false,
+    "schema": {
+      "type": "object",
+      "maxProperties": 8,
+      "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 512 }
+    }
+  }
+]
+```
+
+**Observed runtime behavior vs. editor UI hint (`eu1.make.com`):**
+- Dereference all `$ref` pointers inline before uploading so schemas are standalone Draft-07 (`minimum`, `maximum`, `pattern`, `enum`, `oneOf`, `uniqueItems`, `additionalProperties`).
+- **Nameless root-wrapper trap:** uploading a single entry `[{"type": "json", "schema": {"type": "object", "properties": {"limit": ...}}}]` without `"name"` passes `setSection`/`getSection` readback, **but fails `POST /endpoints/v1/execute` (`@makehq/endpoints-sdk`) with HTTP `400 Endpoint input validation failed`** for any non-empty flat payload (using `"name": "payload"` wraps callers in `{ "payload": { ... } }` and requires `parameters.payload.*`). Naming each parameter keeps flat inputs, validates constraints at runtime (for example rejecting `limit: 999` with HTTP 400), and pairs cleanly with free-form key/value maps (`additionalProperties`) or union types (`oneOf`) that Forman `collection` without `spec` cannot model.
+- This creates a clean split: Endpoints hold the strict JSON-Schema wire contract for SDK/CLI/MCP callers, while scenario Modules layer Forman `expect` inputs (`rpc://` dropdowns, cascading pickers, `mode: "edit"`) on top.
+
+## 3a. Building Modules on top of Endpoints (Endpoints-first pattern)
+
+While Endpoints remain optional for module-only apps, an app can deliberately put its HTTP contracts in Endpoints and make Search, Action, Polling Trigger, and Universal modules thin orchestration layers over them (see [api.json](editor-schemas/api.json) and the [ohmyho.st example](../examples/app-examples/ohmyhost/README.md)):
+
+- **Single-step delegation:** in a Module's `api`, use `"endpoint": "<endpointName>"` and `"input": { ... }` instead of HTTP directives (`url`, `method`, `qs`, `headers`, `body`, `type`, `encodeUrl`, `ca`, `gzip`, `aws`, `followRedirects`, `followAllRedirects`, `oauth` are disallowed by `editor-schemas/api.json` when `endpoint` is present). Endpoint inputs are evaluated in the calling module's context, and `response.output` runs on the Endpoint's output `{{body}}`.
+- **Pagination over Endpoints:** regular Search Endpoints stay single-page and return continuation metadata (e.g. `next_cursor`); the delegating Search Module drives traversal via `endpointPagination`:
+  ```json
+  {
+    "endpoint": "listProjects",
+    "input": { "limit": 50 },
+    "response": { "iterate": "{{body.items}}", "output": "{{item}}", "limit": "{{parameters.limit}}" },
+    "pagination": {
+      "input": { "cursor": "{{body.next_cursor}}" },
+      "condition": "{{!!body.next_cursor}}"
+    }
+  }
+  ```
+- **Compound multi-step Action modules:** a Module `api` array can sequence multiple Endpoint calls (for example reading export status with `endpoint: "getSqlExport"`, stashing state in `response.temp`, then conditionally calling a separate non-idempotent `endpoint: "createSqlExportDownloadLink"` with `condition` and masking `response.body.download_url` via `log.sanitize`).
+- **Universal fallback over Endpoints:** a `makeApiCall` universal module maps inputs (`path`, `method`, `qs`, `headers`, `body`) onto an `arbitraryCall` Endpoint (`arbitraryCallHint: true`, guarded by `"condition": "{{substring(parameters.path, 0, 4) === '/v1/'}}"` and merging custom headers via `{"{{...}}": "{{parameters.headers}}"}`).
+- **Observed RPC boundary (`eu1.make.com`):** RPC `api` sections do **not** resolve `"endpoint"` references (`make.sdk.rpcs.test` returns `424 Endpoint '<name>' not found` both with and without pagination). Keep dynamic/cascading RPCs on Base-inherited relative `/v1/...` calls, and attach `altConnection` on an RPC when a picker is shared with modules using a secondary connection (such as an export-password connection).
 
 Expose provider paging controls as inputs and continuation values as outputs. Callers own complete
 traversal unless the exact Endpoint documents otherwise. Do not infer internal pagination from a similarly
@@ -93,6 +148,13 @@ cross-referenced context after renames or behavior changes. Trace shared Base/co
 use a separate helper if Endpoint-specific normalization would change existing modules. Apply the
 [maintenance](maintenance.md) and [release](tooling-and-release.md) gates. Report definition review/readback,
 actual runtime assertions and publication separately.
+
+**Observed runtime checklist (`eu1.make.com`, `@makehq/sdk`, `@makehq/endpoints-sdk`):**
+- Forman array `spec` must be an object (e.g. `{"type": "text"}`), not a bare `"text"` string (otherwise runtime fails with `400 Endpoint input validation failed`).
+- IML specifics: use `undefined` rather than an `omit` token (`{{ifempty(parameters.x, undefined)}}` — `omit(...)` is a function); use `substring(s, 0, 4)` instead of JS `startsWith`; Make IML array indexing is 1-based (`{{body.statements[1].rows}}`).
+- Private SDK app addressing & visibility: team connections, hooks, `@makehq/endpoints-sdk`, `make.credentialRequests`, and scenario blueprints address custom apps as `app#<remoteName>`. Keep `app.public === false` while calling `makePublic` on individual Endpoints and Modules so team scenarios/SDK callers can run them without publishing the app.
+- Icons: verify `setIcon` 512×512 PNG rendering via `getIcon` (Make maps dark pixels to white/opaque on `#000000` themes).
+- Live E2E pattern: combine `@makehq/sdk` + `@makehq/endpoints-sdk` + `make.credentialRequests` for headless/interactive OAuth/API-key setup, live watch/webhook delivery checks, active scenario chains, and `make.sdk.rpcs.test`.
 
 ## Current-knowledge guide
 

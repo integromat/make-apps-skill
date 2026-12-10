@@ -1,0 +1,16 @@
+{
+  "id": "pgcf_watch_1234abcd",
+  "environment": "dev",
+  "schema": "public",
+  "table": "orders",
+  "columns": [
+    "id",
+    "status"
+  ],
+  "operations": [
+    "insert",
+    "update"
+  ],
+  "topic": "orders",
+  "event_type": "data.orders"
+}

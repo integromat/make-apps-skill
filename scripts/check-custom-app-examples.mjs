@@ -177,6 +177,26 @@ export function validateExamples(root = DEFAULT_EXAMPLES) {
     'app-examples/github-webhook': ['connection/api.imljson', 'connection/parameters.imljson',
       'webhook/api.imljson', 'webhook/parameters.imljson', 'webhook/attach.imljson', 'webhook/detach.imljson',
       'trigger/api.imljson', 'trigger/parameters.imljson', 'trigger/interface.imljson', 'trigger/samples.imljson'],
+    'app-examples/ohmyhost': ['base.imljson',
+      'connections/ohmyhost/api.imljson', 'connections/ohmyhost/parameters.imljson',
+      'connections/ohmyhostExport/api.imljson', 'connections/ohmyhostExport/parameters.imljson',
+      'endpoints/listProjects/api.imljson', 'endpoints/listProjects/inputParameters.imljson', 'endpoints/listProjects/outputParameters.imljson', 'endpoints/listProjects/scope.imljson',
+      'endpoints/executeSql/api.imljson', 'endpoints/executeSql/inputParameters.imljson', 'endpoints/executeSql/outputParameters.imljson', 'endpoints/executeSql/scope.imljson',
+      'endpoints/createDatabaseWatch/api.imljson', 'endpoints/createDatabaseWatch/inputParameters.imljson', 'endpoints/createDatabaseWatch/outputParameters.imljson', 'endpoints/createDatabaseWatch/scope.imljson',
+      'endpoints/createDatabaseWebhook/api.imljson', 'endpoints/createDatabaseWebhook/inputParameters.imljson', 'endpoints/createDatabaseWebhook/outputParameters.imljson', 'endpoints/createDatabaseWebhook/scope.imljson',
+      'endpoints/getSqlExport/api.imljson', 'endpoints/getSqlExport/inputParameters.imljson', 'endpoints/getSqlExport/outputParameters.imljson', 'endpoints/getSqlExport/scope.imljson',
+      'endpoints/createSqlExportDownloadLink/api.imljson', 'endpoints/createSqlExportDownloadLink/inputParameters.imljson', 'endpoints/createSqlExportDownloadLink/outputParameters.imljson', 'endpoints/createSqlExportDownloadLink/scope.imljson',
+      'endpoints/arbitraryCall/api.imljson', 'endpoints/arbitraryCall/inputParameters.imljson', 'endpoints/arbitraryCall/outputParameters.imljson', 'endpoints/arbitraryCall/scope.imljson',
+      'modules/listProjects/api.imljson', 'modules/listProjects/expect.imljson', 'modules/listProjects/interface.imljson', 'modules/listProjects/parameters.imljson', 'modules/listProjects/samples.imljson',
+      'modules/executeSql/api.imljson', 'modules/executeSql/expect.imljson', 'modules/executeSql/interface.imljson', 'modules/executeSql/parameters.imljson', 'modules/executeSql/samples.imljson',
+      'modules/createDatabaseWatch/api.imljson', 'modules/createDatabaseWatch/expect.imljson', 'modules/createDatabaseWatch/interface.imljson', 'modules/createDatabaseWatch/parameters.imljson', 'modules/createDatabaseWatch/samples.imljson',
+      'modules/createDatabaseWebhook/api.imljson', 'modules/createDatabaseWebhook/expect.imljson', 'modules/createDatabaseWebhook/interface.imljson', 'modules/createDatabaseWebhook/parameters.imljson', 'modules/createDatabaseWebhook/samples.imljson',
+      'modules/getSqlExport/api.imljson', 'modules/getSqlExport/expect.imljson', 'modules/getSqlExport/interface.imljson', 'modules/getSqlExport/parameters.imljson', 'modules/getSqlExport/samples.imljson',
+      'modules/makeApiCall/api.imljson', 'modules/makeApiCall/expect.imljson', 'modules/makeApiCall/interface.imljson', 'modules/makeApiCall/parameters.imljson', 'modules/makeApiCall/samples.imljson',
+      'rpcs/listProjects/api.imljson', 'rpcs/listProjects/parameters.imljson',
+      'rpcs/listDatabaseTables/api.imljson', 'rpcs/listDatabaseTables/parameters.imljson',
+      'rpcs/listTableColumns/api.imljson', 'rpcs/listTableColumns/parameters.imljson',
+      'rpcs/listWebhookEventTypes/api.imljson', 'rpcs/listWebhookEventTypes/parameters.imljson'],
     'custom-iml': ['defaultIfNull.js', 'default-if-null.test.mjs', 'expect.imljson',
       'output.imljson', 'interface.imljson', 'samples.imljson'],
   };
@@ -226,6 +246,44 @@ export function validateExamples(root = DEFAULT_EXAMPLES) {
   }, 'defaultIfNull caller dependency must match the shipped function');
   checkInputs(helperOutput, read('custom-iml/expect.imljson'), 'helper caller');
   checkFlatOutput(helperOutput, read('custom-iml/interface.imljson'), read('custom-iml/samples.imljson'), 'helper caller');
+  const omhEndpoints = new Set(['listProjects', 'executeSql', 'createDatabaseWatch', 'createDatabaseWebhook',
+    'getSqlExport', 'createSqlExportDownloadLink', 'arbitraryCall']);
+  const omhRpcs = new Set(['listProjects', 'listDatabaseTables', 'listTableColumns', 'listWebhookEventTypes']);
+  for (const ep of omhEndpoints) {
+    const epApi = read(`app-examples/ohmyhost/endpoints/${ep}/api.imljson`);
+    const epInputs = read(`app-examples/ohmyhost/endpoints/${ep}/inputParameters.imljson`);
+    checkInputs(epApi, epInputs, `ohmyhost endpoint ${ep}`);
+    for (const p of epInputs) {
+      assert.equal(typeof p.name, 'string', `ohmyhost endpoint ${ep} input missing name`);
+      assert.equal(p.type, 'json', `ohmyhost endpoint ${ep}.${p.name} must use per-parameter type "json"`);
+      assert.ok(p.schema && typeof p.schema === 'object' && !Array.isArray(p.schema),
+        `ohmyhost endpoint ${ep}.${p.name} missing schema`);
+      assert.ok(!JSON.stringify(p.schema).includes('"$ref"'),
+        `ohmyhost endpoint ${ep}.${p.name} schema must inline all $refs`);
+    }
+  }
+  for (const mod of ['listProjects', 'executeSql', 'createDatabaseWatch', 'createDatabaseWebhook', 'getSqlExport', 'makeApiCall']) {
+    const modApi = read(`app-examples/ohmyhost/modules/${mod}/api.imljson`);
+    const modInputs = [...read(`app-examples/ohmyhost/modules/${mod}/parameters.imljson`),
+      ...read(`app-examples/ohmyhost/modules/${mod}/expect.imljson`)];
+    checkInputs(modApi, modInputs, `ohmyhost module ${mod}`);
+    const steps = Array.isArray(modApi) ? modApi : [modApi];
+    for (const step of steps) {
+      const targetEp = typeof step.endpoint === 'string' ? step.endpoint : step.endpoint?.name;
+      assert.ok(targetEp && omhEndpoints.has(targetEp), `ohmyhost module ${mod} must target a declared endpoint`);
+    }
+    for (const match of JSON.stringify(modInputs).matchAll(/rpc:\/\/([A-Za-z][A-Za-z0-9_]*)/g)) {
+      assert.ok(omhRpcs.has(match[1]), `ohmyhost module ${mod} references unknown RPC ${match[1]}`);
+    }
+  }
+  for (const rpc of omhRpcs) {
+    const rpcApi = read(`app-examples/ohmyhost/rpcs/${rpc}/api.imljson`);
+    checkInputs(rpcApi, read(`app-examples/ohmyhost/rpcs/${rpc}/parameters.imljson`), `ohmyhost rpc ${rpc}`);
+    assert.equal(rpcApi.endpoint, undefined, `ohmyhost rpc ${rpc} must not use endpoint delegation`);
+    assert.equal(typeof rpcApi.response?.iterate, 'string', `ohmyhost rpc ${rpc} iterate must be a string`);
+    assert.equal(typeof rpcApi.response?.output?.label, 'string', `ohmyhost rpc ${rpc} label must be a string`);
+    assert.equal(typeof rpcApi.response?.output?.value, 'string', `ohmyhost rpc ${rpc} value must be a string`);
+  }
   const copiedSnippets = checkSnippetManifest(root, json);
   for (const value of json.values()) checkParameterValidation(value);
   checkRegressionContracts(read);

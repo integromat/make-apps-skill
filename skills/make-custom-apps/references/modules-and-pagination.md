@@ -138,6 +138,22 @@ For read-before-write updates or asynchronous jobs, use the actual multi-request
 contract in [requests-and-responses.md](requests-and-responses.md). A request chain,
 pagination, and repeat polling solve different problems and are not interchangeable.
 
+## Endpoint-backed modules (Endpoints-first pattern)
+
+When an app defines SDK Endpoints, Modules can delegate execution to them instead of
+repeating raw HTTP settings (`url`, `method`, `headers`, `qs`, `body`, `type`), while
+retaining Forman UX (`expect` inputs, `rpc://` selectors, scenario `interface`/`samples`) on
+top. Per [api.json](editor-schemas/api.json):
+
+- Single call: `{"endpoint": "<endpointName>", "input": {...}, "response": {...}}` (supports
+  an array of steps with `response.temp`, `condition`, and `log.sanitize` for compound actions).
+- Paged search: keep pagination on the Search Module (`pagination.endpoint`, `pagination.input`,
+  `pagination.condition`, `pagination.mergeWithParent`), letting the underlying Endpoint stay a
+  single-request wire operation.
+
+See [Building Modules on top of Endpoints](sdk-endpoints.md#3a-building-modules-on-top-of-endpoints-endpoints-first-pattern)
+and the [ohmyho.st Endpoints-first example](../examples/app-examples/ohmyhost/README.md).
+
 Sources: [REST universal module](https://developers.make.com/custom-apps-documentation/app-components/modules/universal-module/rest.md),
 [Multiple requests](https://developers.make.com/custom-apps-documentation/component-blocks/api/multiple-requests.md).
 

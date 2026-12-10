@@ -1,0 +1,30 @@
+{
+  "url": "/v1/projects/{{encodeURL(parameters.projectId)}}/database/webhooks",
+  "method": "POST",
+  "qs": {
+    "environment": "{{parameters.environment}}"
+  },
+  "headers": {
+    "Content-Type": "application/json",
+    "Idempotency-Key": "{{parameters.idempotencyKey}}"
+  },
+  "body": {
+    "url": "{{parameters.url}}",
+    "event_types": "{{parameters.eventTypes}}",
+    "headers": "{{ifempty(parameters.headers, undefined)}}"
+  },
+  "log": {
+    "sanitize": [
+      "request.headers.authorization",
+      "request.body.url",
+      "response.body.secret",
+      "response.body.url"
+    ]
+  },
+  "response": {
+    "output": "{{body}}",
+    "error": {
+      "message": "{{body.detail}}"
+    }
+  }
+}

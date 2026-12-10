@@ -1,0 +1,96 @@
+[
+  {
+    "name": "projectId",
+    "type": "json",
+    "label": "Project ID",
+    "required": true,
+    "schema": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    }
+  },
+  {
+    "name": "environment",
+    "type": "json",
+    "label": "Environment",
+    "required": true,
+    "schema": {
+      "type": "string",
+      "enum": [
+        "dev",
+        "prod"
+      ]
+    }
+  },
+  {
+    "name": "schema",
+    "type": "json",
+    "label": "Schema",
+    "required": false,
+    "schema": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+      "description": "Schema of the table, public when omitted. The schemas pgcf, ohmyhost, information_schema and pg_* cannot be watched."
+    }
+  },
+  {
+    "name": "table",
+    "type": "json",
+    "label": "Table",
+    "required": true,
+    "schema": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+      "description": "Ordinary table owned by the application, created by a deployed migration."
+    }
+  },
+  {
+    "name": "columns",
+    "type": "json",
+    "label": "Columns",
+    "required": true,
+    "schema": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true,
+      "description": "Columns published with every event, exactly as written; names are case-sensitive.",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$"
+      }
+    }
+  },
+  {
+    "name": "operations",
+    "type": "json",
+    "label": "Operations",
+    "required": false,
+    "schema": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "description": "Row changes that publish an event; all three when omitted.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "insert",
+          "update",
+          "delete"
+        ]
+      }
+    }
+  },
+  {
+    "name": "idempotencyKey",
+    "type": "json",
+    "label": "Idempotency key",
+    "required": true,
+    "schema": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    }
+  }
+]

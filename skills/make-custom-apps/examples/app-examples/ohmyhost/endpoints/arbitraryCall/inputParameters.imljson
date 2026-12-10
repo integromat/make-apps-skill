@@ -1,0 +1,63 @@
+[
+  {
+    "name": "path",
+    "type": "json",
+    "label": "Relative /v1 path",
+    "help": "Must start with /v1/, e.g. /v1/projects.",
+    "required": true,
+    "schema": {
+      "type": "string",
+      "pattern": "^/v1/",
+      "description": "Path relative to https://app.ohmyho.st starting with /v1/."
+    }
+  },
+  {
+    "name": "method",
+    "type": "json",
+    "label": "HTTP method",
+    "required": true,
+    "schema": {
+      "type": "string",
+      "enum": [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE"
+      ]
+    }
+  },
+  {
+    "name": "qs",
+    "type": "json",
+    "label": "Query parameters",
+    "required": false,
+    "schema": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Optional query parameters object."
+    }
+  },
+  {
+    "name": "headers",
+    "type": "json",
+    "label": "Headers",
+    "required": false,
+    "schema": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Optional extra request headers."
+    }
+  },
+  {
+    "name": "body",
+    "type": "json",
+    "label": "Request body",
+    "required": false,
+    "schema": {
+      "description": "Optional JSON request body."
+    }
+  }
+]

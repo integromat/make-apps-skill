@@ -1,0 +1,85 @@
+[
+  {
+    "name": "project_id",
+    "type": "select",
+    "label": "Project",
+    "required": true,
+    "options": "rpc://listProjects",
+    "mode": "edit",
+    "help": "Select a project or map its ID."
+  },
+  {
+    "name": "environment",
+    "type": "select",
+    "label": "Environment",
+    "required": true,
+    "options": [
+      {
+        "label": "Dev",
+        "value": "dev"
+      },
+      {
+        "label": "Prod",
+        "value": "prod"
+      }
+    ],
+    "help": "Target Dev or Prod database environment."
+  },
+  {
+    "name": "mode",
+    "type": "select",
+    "label": "Role mode",
+    "required": true,
+    "default": "read",
+    "options": [
+      {
+        "label": "Read (read-only)",
+        "value": "read"
+      },
+      {
+        "label": "Write (DML)",
+        "value": "write"
+      },
+      {
+        "label": "Admin (DDL / schema owner)",
+        "value": "admin"
+      }
+    ]
+  },
+  {
+    "name": "sql",
+    "type": "text",
+    "label": "SQL",
+    "required": true,
+    "validate": {
+      "min": 1,
+      "max": 262144
+    },
+    "help": "PostgreSQL statement(s), e.g. SELECT * FROM orders WHERE id = $1."
+  },
+  {
+    "name": "params_json",
+    "type": "text",
+    "label": "Parameters (JSON array)",
+    "required": false,
+    "help": "Optional JSON array for $1, $2, ... e.g. [42, \"paid\"]."
+  },
+  {
+    "name": "transaction",
+    "type": "boolean",
+    "label": "Wrap in transaction",
+    "required": false,
+    "default": true
+  },
+  {
+    "name": "max_rows",
+    "type": "uinteger",
+    "label": "Max rows per statement",
+    "required": false,
+    "default": 200,
+    "validate": {
+      "min": 1,
+      "max": 1000
+    }
+  }
+]

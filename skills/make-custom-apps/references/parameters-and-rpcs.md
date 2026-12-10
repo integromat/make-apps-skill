@@ -140,9 +140,12 @@ Guides: [labels and visibility](../examples/current-knowledge/guides/labels-visi
 ## Dynamic options RPCs
 
 RPCs execute during scenario configuration, not as substitutes for action execution.
-Bind each RPC to the same connection or connection list as its calling module.
-This requirement also applies to request-less RPCs; a static response does not
-remove the component's connection-compatibility requirement.
+Bind each RPC to the same connection or connection list as its calling module (and add
+`altConnection` when an RPC picker such as a project list is shared with a module on a
+secondary connection). This requirement also applies to request-less RPCs; a static response
+does not remove the component's connection-compatibility requirement. Unlike Modules, RPC `api`
+sections cannot delegate via `"endpoint": "<name>"` (observed runtime `424 Endpoint not found` on
+`eu1.make.com`); use Base-inherited relative paths directly in the RPC `api` block.
 
 Use a select's `"options": "rpc://getUsers"` for a bounded list. Return an array
 of `{label, value}` objects through iteration and output. A standard response fragment is:

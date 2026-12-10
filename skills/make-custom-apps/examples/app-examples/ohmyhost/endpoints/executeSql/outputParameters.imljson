@@ -1,0 +1,65 @@
+[
+  {
+    "name": "environment",
+    "type": "text",
+    "label": "Environment"
+  },
+  {
+    "name": "mode",
+    "type": "text",
+    "label": "Mode"
+  },
+  {
+    "name": "transaction",
+    "type": "boolean",
+    "label": "Transaction"
+  },
+  {
+    "name": "statements",
+    "type": "array",
+    "label": "Statements",
+    "spec": {
+      "type": "collection",
+      "spec": [
+        {
+          "name": "index",
+          "type": "uinteger",
+          "label": "Index"
+        },
+        {
+          "name": "command",
+          "type": "text",
+          "label": "Command"
+        },
+        {
+          "name": "row_count",
+          "type": "uinteger",
+          "label": "Row count"
+        },
+        {
+          "name": "columns",
+          "type": "array",
+          "label": "Columns",
+          "spec": {
+            "type": "text"
+          }
+        },
+        {
+          "name": "rows",
+          "type": "array",
+          "label": "Rows"
+        },
+        {
+          "name": "truncated",
+          "type": "boolean",
+          "label": "Truncated"
+        }
+      ]
+    }
+  },
+  {
+    "name": "duration_ms",
+    "type": "uinteger",
+    "label": "Duration (ms)"
+  }
+]

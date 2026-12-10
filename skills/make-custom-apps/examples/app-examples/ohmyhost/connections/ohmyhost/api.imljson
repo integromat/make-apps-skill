@@ -1,0 +1,23 @@
+{
+  "url": "https://app.ohmyho.st/v1/me",
+  "method": "GET",
+  "headers": {
+    "Accept": "application/json",
+    "Authorization": "Bearer {{parameters.apiKey}}"
+  },
+  "response": {
+    "valid": "{{statusCode === 200}}",
+    "data": {
+      "apiKey": "{{parameters.apiKey}}"
+    },
+    "metadata": {
+      "type": "text",
+      "value": "{{body.email}}"
+    }
+  },
+  "log": {
+    "sanitize": [
+      "request.headers.authorization"
+    ]
+  }
+}
