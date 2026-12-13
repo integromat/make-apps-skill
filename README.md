@@ -4,6 +4,14 @@ Build, extend, review and test Make custom (SDK) apps from real provider API con
 
 Start with [SKILL.md](skills/make-custom-apps/SKILL.md). It defaults to typed scripts using the Make TypeScript SDK (`@makehq/sdk` → `make.sdk`) to manage app components and upload IML/JSON section source, and it preserves explicitly selected MCP `custom_app_*`, CLI, Apps Editor and VS Code workflows. Installing the skill does not install tools, grant permissions or publish apps.
 
+## Building a scenario?
+
+Use [make-scenario-building](https://github.com/integromat/make-skills/blob/main/skills/make-scenario-building/SKILL.md)
+to assemble existing modules into a scenario and
+[make-scenario-operations](https://github.com/integromat/make-skills/blob/main/skills/make-scenario-operations/SKILL.md)
+to run or debug it. The [Make Skills repository](https://github.com/integromat/make-skills#skills)
+also covers account discovery, scenario tool conventions, Endpoint execution and credential requests.
+
 ## From an Endpoint to a scenario module
 
 **[Build and test a scenario module from an SDK Endpoint](skills/make-custom-apps/references/endpoint-module-e2e.md)**.
@@ -11,7 +19,7 @@ Create one Endpoint for a public story lookup, add a scenario Action with an opt
 switch, then reuse the same Endpoint from a second Action. A runnable example checks whether
 the scenario and a direct SDK call agree on the same story ID, title, author and article URL.
 
-- [Hacker News](skills/make-custom-apps/examples/app-examples/hacker-news/README.md) includes the section files, a five-step scenario and an opt-in live verifier.
+- [Hacker News](skills/make-custom-apps/examples/app-examples/hacker-news/README.md) includes the section files, a five-step test fixture and an opt-in live verifier.
 - [Brave Search and Langfuse](skills/make-custom-apps/references/endpoint-connections.md) illustrate connection validation, scoped credentials and a dynamic selector.
 - [ohmyho.st](skills/make-custom-apps/examples/app-examples/ohmyhost/README.md) demonstrates cursor pagination, a compound Action, a Universal module and Base-backed RPCs.
 
@@ -39,7 +47,6 @@ One canonical skill folder contains a short workflow, topic references and the i
 - [Current knowledge](skills/make-custom-apps/examples/current-knowledge/README.md): topic guides with sources, applicability and exceptions, plus synthetic correct/incorrect fixtures. Its checker is static and fixture-only.
 - [App examples](skills/make-custom-apps/examples/app-examples/README.md): six focused section sets (search, polling, OAuth2, webhook, and two Endpoint examples), including a typed `@makehq/sdk` script that creates a private app and reads each section back, plus 15 privacy-normalized historical app exports kept as reading material with per-app dependency and limit notes.
 - [Example index](skills/make-custom-apps/examples/README.md): 71 indexed snippets, the custom IML helper and the layout of the example folders, with dependencies and limitations.
-- App Endpoint **authoring** belongs here. Scenario building and execution of existing Endpoints remain in [make-skills](https://github.com/integromat/make-skills).
 
 The examples are teaching components and reading material, not certified deployable provider apps. The historical exports are observed patterns from earlier apps, not current-provider certification; their imported helper code and tests were not executed, and their samples are retained privacy-normalized data. In particular, the focused webhook example retains its explicit security/deployment restriction. Static validation, definition upload/readback, provider execution and publication are separate evidence gates.
 

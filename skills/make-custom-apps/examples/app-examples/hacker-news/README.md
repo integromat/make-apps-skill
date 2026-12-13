@@ -26,6 +26,20 @@ as metadata. In each module directory, use `api`, `parameters`, `expect`, `inter
 and `samples`. The files are section sources. Importing the directory as a scenario
 blueprint will not create the components.
 
+## Scenario fixture
+
+Use the [on-demand scenario guide](https://github.com/integromat/make-skills/blob/main/skills/make-scenario-building/references/subscenarios.md)
+for setup. The live test expects an isolated, active on-demand scenario with one round trip.
+The exact step IDs, versions, mappings and result keys are in `expectedFlow` in
+[verify.mjs](verify.mjs). These constraints protect the test target. Keep existing production
+flows intact.
+
+1. Pass the required text input `keyword` from Start to Search Items. The verifier sends `open source`.
+2. Search Items returns one story. Get an Article uses the hit's `objectID` with comments off.
+   Get a User looks up the article's author.
+3. Return `storyId` and `karma` as numbers, plus `title`, `articleUrl`, `discussionUrl` and `author`
+   as text.
+
 ## Run the verifier
 
 Node.js 22+ runs the local definition check from this folder without dependencies or credentials.
@@ -38,7 +52,7 @@ In a repository checkout, `npm run test:e2e` runs the offline tests for the mapp
 scenario checks and output comparison. CI performs no Make or provider calls.
 
 **Live verification is opt-in.** It uses an existing, approved private EU1 app and the
-[exact on-demand scenario](../../../references/endpoint-module-e2e.md#3-exercise-the-boundary-in-a-real-scenario).
+[scenario fixture above](#scenario-fixture).
 It runs the scenario once, which may consume Make credits, and calls the same article
 Endpoint once through the Endpoints SDK. The script does not create, edit, activate or
 publish anything. Do not run it against a shared production flow.

@@ -117,42 +117,17 @@ Endpoints, see the [conditional export Action](../examples/app-examples/ohmyhost
 
 ## 3. Exercise the boundary in a real scenario
 
-For a reproducible round trip, add the `searchItems` and `getUser` pairs from the
-[example](../examples/app-examples/hacker-news/README.md). Create an isolated on-demand
-scenario with the following five steps, in order, and no routers, filters or error handlers.
-Use one round trip. Save its input and output definitions before mapping fields.
+Add the `searchItems` and `getUser` pairs from the [section map](../examples/app-examples/hacker-news/README.md#section-map).
+For the scenario itself, use [make-scenario-building](https://github.com/integromat/make-skills/blob/main/skills/make-scenario-building/SKILL.md)
+with the [Hacker News test fixture](../examples/app-examples/hacker-news/README.md#scenario-fixture).
+Use [make-scenario-operations](https://github.com/integromat/make-skills/blob/main/skills/make-scenario-operations/SKILL.md)
+for activation, run history and debugging.
 
-| ID | Module | Mapping |
-| --- | --- | --- |
-| 1 | Scenarios — Start scenario | Required text input `keyword`, default `open source` |
-| 2 | Search Items | Keyword `{{1.keyword}}`, tags `["story"]`, return all off, limit 1 |
-| 3 | Get an Article | Article ID `{{2.objectID}}`, include comments off |
-| 4 | Get a User | Username `{{3.author}}` |
-| 5 | Scenarios — Return output | Use the six fields below |
-
-| Return field | Type | Value |
-| --- | --- | --- |
-| `storyId` | number | `{{3.id}}` |
-| `title` | text | `{{3.title}}` |
-| `articleUrl` | text | `{{3.url}}` |
-| `discussionUrl` | text | `https://news.ycombinator.com/item?id={{3.id}}` |
-| `author` | text | `{{4.username}}` |
-| `karma` | number | `{{4.karma}}` |
-
-Use **Run once** for manual inspection. For the API test, the scenario must already be
-active and on demand. Check the actual blueprint against `expectedFlow` in the
-[verifier](../examples/app-examples/hacker-news/verify.mjs). Its safety check expects
-these IDs, mappings and version 2 of the two Scenarios modules. A differently numbered
-scenario can be tested manually. Avoid renumbering a live production flow to fit a test.
-
-Follow the [offline and opt-in live commands](../examples/app-examples/hacker-news/README.md#run-the-verifier).
-The live run first obtains a story ID from the scenario. It then calls `getArticle`
-directly for exactly that ID and compares the ID, title, author and article URL. Text-only
-stories may lack an article URL, so missing, null and empty URLs compare equally. Searching twice could
-select different stories. A missing bundle or an unsuccessful execution fails the test.
-
-The [verification record](../examples/app-examples/hacker-news/README.md#verification-record)
-describes the live EU1 run and its limits.
+The [opt-in verifier](../examples/app-examples/hacker-news/README.md#run-the-verifier) runs the approved
+scenario once. It passes the resulting story ID directly to `getArticle` to avoid ranking changes
+between searches. The ID, title, author and article URL must agree. For text-only stories, a
+missing, null or empty URL is equivalent. A missing bundle or an unsuccessful execution fails
+the test. See the [verification record](../examples/app-examples/hacker-news/README.md#verification-record).
 
 ## 4. Check edges and adaptations
 

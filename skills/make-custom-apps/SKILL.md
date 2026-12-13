@@ -1,18 +1,30 @@
 ---
 name: make-custom-apps
-description: Builds, extends, reviews, and tests Make custom (SDK) apps from real API contracts. Covers SDK Endpoint definitions, building scenario modules on top of Endpoints, connections, RPCs, webhooks, app IML functions and API changes. For running an existing Endpoint or assembling a scenario, use the corresponding execution or scenario skill.
+description: Builds, extends, reviews, and tests Make custom (SDK) apps from real API contracts. Covers SDK Endpoint definitions, building scenario modules on top of Endpoints, connections, RPCs, webhooks, app IML functions and API changes. For scenario creation or edits, use make-scenario-building. For running and debugging scenarios, use make-scenario-operations.
 metadata:
   version: "0.3.0" # x-release-please-version
 ---
 
 # Make custom apps — build, test, maintain
 
-Owns SDK app definitions/lifecycle, including app IML functions. Excludes native apps, platform-SDK
-development, organization Custom Functions. Scenarios →
-[make-scenario-building](https://github.com/integromat/make-skills/blob/main/skills/make-scenario-building/SKILL.md); Endpoint execution →
-[make-endpoints](https://github.com/integromat/make-skills/blob/main/skills/make-endpoints/SKILL.md). No required model/editor/private KB/company account.
-Skill installation grants neither tools nor permissions; package installation grants no permissions,
-runtime enablement or publication.
+Use this skill to define and test **custom app components**, including app IML functions.
+Native apps, platform SDK development and organization Custom Functions are out of scope.
+Build a **Get an Article** Action here. To add it to a user's workflow, use
+[Make Skills](https://github.com/integromat/make-skills#skills). Load only the relevant skill.
+
+| Task | Companion skill |
+| --- | --- |
+| Design, create or edit a scenario using existing modules | [make-scenario-building](https://github.com/integromat/make-skills/blob/main/skills/make-scenario-building/SKILL.md) |
+| Run a scenario, manage activation or debug an execution | [make-scenario-operations](https://github.com/integromat/make-skills/blob/main/skills/make-scenario-operations/SKILL.md) |
+| Find a team, inspect a scenario or check connection health | [make-scenario-explore](https://github.com/integromat/make-skills/blob/main/skills/make-scenario-explore/SKILL.md) |
+| Resolve scenario MCP scope issues, tool refusals or mapping conventions | [make-scenario-reference](https://github.com/integromat/make-skills/blob/main/skills/make-scenario-reference/SKILL.md) |
+| Discover or call an existing Endpoint from the CLI | [make-endpoints](https://github.com/integromat/make-skills/blob/main/skills/make-endpoints/SKILL.md) |
+| Request a managed credential for app tests | [make-credential-requests](https://github.com/integromat/make-skills/blob/main/skills/make-credential-requests/SKILL.md) |
+
+For a combined request, verify the app first. Pass the approved team, app version,
+module names, field mappings and expected bundles to the scenario task. Keep credentials
+in Make. Return here if the module's definition needs a fix. This skill is portable across
+models and editors. Installing it grants no access or permission to run, activate or publish.
 
 ## Build scenario modules on top of SDK Endpoints
 

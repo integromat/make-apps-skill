@@ -16,7 +16,9 @@ section fragments. Both require a managed provider connection for live tests.
    and the calling module's `connection`. Bind any picker RPC to a compatible definition too.
    Check the saved bindings and scopes on each component, including `arbitraryCall` and its module.
 3. Select a **managed connection** in the scenario or supply its ID as `connectionId` to the
-   Endpoints SDK. Keep IDs and secrets out of `input`, form fields, samples and query strings.
+   Endpoints SDK. If the test team needs a new managed credential, follow
+   [make-credential-requests](https://github.com/integromat/make-skills/blob/main/skills/make-credential-requests/SKILL.md).
+   Keep credential IDs and secrets out of `input`, form fields, samples and query strings.
    A public provider operation can omit the connection entirely.
 
 ## Brave Search — verify a key, then delegate a search
