@@ -158,6 +158,15 @@ Do not replay an uncertain or metered call to fill an evidence gap.
   [make-scenario-building](https://github.com/integromat/make-skills/blob/main/skills/make-scenario-building/SKILL.md)
   to stage the fixture, then verify installation before the direct probe. Saving a scenario
   is a separate write. The walkthrough verifier expects an existing installation.
+- **A connection form displays a format hint.** Check the field against the
+  configured pattern, then read the final credential-request state. A pending
+  validation or a displayed pattern alone cannot prove rejection. Never print
+  submitted values to diagnose a form.
+- **A file fixture works during connection setup but fails on the Endpoint.**
+  Compare the encoded request shapes. Check that the input belongs only to the
+  file body or the required multipart part. A generic field mapper must not copy
+  file contents into query parameters. Use a generated, non-sensitive fixture
+  and keep the first result before changing the mapping.
 - **The Endpoint returns a string where the API documents JSON.** Check the raw type
   before reading fields in the module. Some services return JSON with a text media
   type. If the route guarantees JSON, set `response.type` to `json` on that Endpoint
