@@ -43,6 +43,17 @@ function sameSection(source, path) {
   check(same(data, section(path)), 'Different communication at ' + path + '. Check the installed version.');
 }
 
+// SDK errors may include response bodies. Report only the call site and a numeric HTTP status.
+async function checkedRequest(stage, request) {
+  try {
+    return await request();
+  } catch (error) {
+    const code = error?.statusCode;
+    const status = Number.isInteger(code) && code >= 100 && code < 600 ? ' (HTTP ' + code + ')' : '';
+    throw new CheckFailure(stage + ' request failed' + status + '. Inspect the execution and access before retrying.');
+  }
+}
+
 export async function checkRoundTrip(make, transport, target) {
   const { teamId, scenarioId, name, version } = target;
   const team = await make.teams.get(teamId, { cols: ['id'] });
@@ -65,17 +76,21 @@ export async function checkRoundTrip(make, transport, target) {
   check(blueprint.metadata?.scenario?.roundtrips === 1 && same(flow, expectedFlow(target)),
     'Unexpected scenario flow or mappings. No execution.');
 
-  const result = await make.scenarios.run(scenarioId, { keyword: 'open source' }, { responsive: true });
+  const result = await checkedRequest('Scenario run', () =>
+    make.scenarios.run(scenarioId, { keyword: 'open source' }, { responsive: true }));
+  check(result?.status === 1, 'Scenario execution failed. Inspect the failed step before retrying.');
   const row = result.outputs;
-  check(result.status === 1 && Number.isSafeInteger(row?.storyId) && row.storyId > 0 &&
+  check(Number.isSafeInteger(row?.storyId) && row.storyId > 0 &&
+    (row.articleUrl == null || typeof row.articleUrl === 'string') &&
     typeof row.title === 'string' && row.title.trim() && typeof row.author === 'string' && row.author.trim() &&
     Number.isFinite(row.karma) && row.discussionUrl === 'https://news.ycombinator.com/item?id=' + row.storyId,
     'Missing or invalid scenario output. Inspect the run before retrying.');
 
   // Pin the comparison to the result of this run. Repeating a ranked search could select another story.
-  const { output } = await transport.callEndpoint({ teamId },
+  const direct = await checkedRequest('Direct Endpoint', () => transport.callEndpoint({ teamId },
     { appName: 'app#' + name, appVersion: version, endpointName: 'getArticle' },
-    { input: { articleId: String(row.storyId) }, confidential: true });
+    { input: { articleId: String(row.storyId) }, confidential: true }));
+  const output = direct?.output;
   check(output?.type === 'story' && output.id === row.storyId && output.title === row.title &&
     output.author === row.author && (output.url ?? '') === (row.articleUrl ?? '') &&
     Array.isArray(output.children),

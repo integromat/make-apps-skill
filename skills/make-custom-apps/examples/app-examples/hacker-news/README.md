@@ -79,9 +79,14 @@ section sources and stops on JSONC comments or incompatible metadata. Verify all
 sections separately. If a timeout occurs, inspect the execution history before deciding
 whether to run again.
 
-A passing run prints a comparison result without IDs or payloads. The optional second
-Action, pagination boundary cases, the Universal module, authenticated variants, and
-webhook delivery each require their own checks. Never treat returned HTML as trusted.
+A passing run prints a comparison result without IDs or payloads. If the scenario run request or
+direct Endpoint request fails, the verifier names the stage and includes a numeric HTTP
+status when available. Check the
+[installation and test mapping](../../../references/endpoint-module-e2e.md#distinguish-test-setup-failures-from-app-failures)
+before assigning a failure to the app.
+
+The optional second Action, pagination boundary cases, the Universal module, authenticated
+variants and webhook delivery each require their own checks. Never treat returned HTML as trusted.
 
 ## Verification record
 
@@ -93,4 +98,5 @@ author and article URL, and returned a comment array.
 
 This run covered the three named operations in that flow. It did not provision a new app,
 exercise every field or test the generic fallback in this folder. The result is a
-point-in-time observation. Repeat it with your own approved test target.
+point-in-time observation. The additional URL type and error-reporting checks have
+offline test coverage only. Repeat the run with your own approved test target.

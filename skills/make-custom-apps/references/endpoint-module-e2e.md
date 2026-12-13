@@ -63,7 +63,8 @@ using the [section map](../examples/app-examples/hacker-news/README.md#section-m
 
 Read back the saved sections, metadata, hints and bindings. Enable the individual test
 components only within the approved private app. Verify that the intended team can use
-the app. In **Run endpoint**, try `{"articleId":"8863"}`. Expect a story with numeric
+the app. For a new private app, [check installation](#distinguish-test-setup-failures-from-app-failures)
+before making a direct call. In **Run endpoint**, try `{"articleId":"8863"}`. Expect a story with numeric
 `id` 8863, a title, an author and a `children` array. The reply count can change.
 Try `{"articleId":"abc"}` separately. The input schema should reject it before any HTTP call.
 
@@ -129,7 +130,48 @@ between searches. The ID, title, author and article URL must agree. For text-onl
 missing, null or empty URL is equivalent. A missing bundle or an unsuccessful execution fails
 the test. See the [verification record](../examples/app-examples/hacker-news/README.md#verification-record).
 
-## 4. Check edges and adaptations
+## 4. State exactly what passed
+
+Record each check against the tested app version, operation, input and connection. The
+following observations answer different questions.
+
+| Observation | Supported claim |
+| --- | --- |
+| Upload and readback | Make stored the intended sections and bindings. Check organization installation and team access separately. |
+| Provider sign-in | The account is accessible. Verify the managed Make connection separately. |
+| Authorized connection | Make accepted the connection. Exercise the operation to check its scopes and plan. |
+| Direct Endpoint | The selected operation ran. Check provider status and business errors, including errors inside HTTP 200 responses. |
+| Module status envelope | An execution marker and returned provider status show the tested path ran. An inline 200 alone says nothing about the provider payload. |
+| Nonsecret verdict | A boolean computed from an exposed field proves only that predicate, such as whether an expected ID matched. A constant marker only identifies the run. |
+| Payload check | Assert required fields, types and allowed empty results. Reject login HTML or null where a record is expected. |
+| Semantic parity | Compare equivalent reads of the same record across both paths, allowing only documented transformations. State the fields compared. |
+
+If a confidential run exposes only status, report payload checks and parity as unverified.
+Keep old results as historical evidence when the fixture, mapping or connection changes.
+Do not replay an uncertain or metered call to fill an evidence gap.
+
+### Distinguish test setup failures from app failures
+
+- **Direct call returns 403.** Check the zone, team, scopes and organization installation
+  before attributing the error to the provider. In a test on EU1, saving an approved, inactive
+  test scenario containing the private module installed the app for the organization. Where installation is missing and authorized, use
+  [make-scenario-building](https://github.com/integromat/make-skills/blob/main/skills/make-scenario-building/SKILL.md)
+  to stage the fixture, then verify installation before the direct probe. Saving a scenario
+  is a separate write. The walkthrough verifier expects an existing installation.
+- **The Endpoint returns a string where the API documents JSON.** Check the raw type
+  before reading fields in the module. Some services return JSON with a text media
+  type. If the route guarantees JSON, set `response.type` to `json` on that Endpoint
+  and test both an object and an empty collection. Preserve automatic parsing for
+  unrelated routes in a universal module. A successful transport with a failing field
+  check can be a decoding problem. Never expose the raw response just to diagnose it.
+- **The test mapping fails.** One EU1 verdict probe could not resolve `equal()`. Check that
+  the module exposes the field first. If comparison is needed, use a supported equality
+  operator in the scenario mapper and verify it against known matching and mismatching
+  fixtures. Report a broken test separately from an app defect. Use
+  [make-scenario-operations](https://github.com/integromat/make-skills/blob/main/skills/make-scenario-operations/SKILL.md)
+  to locate the failed step.
+
+## 5. Check edges and adaptations
 
 | Case | What to verify |
 | --- | --- |

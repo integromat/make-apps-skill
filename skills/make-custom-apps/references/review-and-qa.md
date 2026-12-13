@@ -14,6 +14,8 @@ Use the [inventory](research-and-inventory.md) to discover dependencies; notes a
 | Release/review approval | The requested distribution/release step was approved and its status verified. | A substitute for any earlier gate. |
 
 A fixture, successful HTTP status, upload receipt, or operation count cannot stand in for output assertions.
+For a module that delegates to an Endpoint, [record the exact checks that passed](endpoint-module-e2e.md#4-state-exactly-what-passed),
+including whether the run compared fields or returned only a status or a nonsecret verdict.
 Make's public review prerequisites require functional test scenarios and recent, non-sensitive logs.[8]
 
 ## 2. Static and UX review

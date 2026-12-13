@@ -70,7 +70,7 @@ function fixture() {
     },
   };
   const transport = { callEndpoint: async (...args) => { calls.push(['endpoint', ...args]); return { output: story }; } };
-  return { calls, scenario, app, flow, make, result, story, run: () => checkRoundTrip(make, transport, target) };
+  return { calls, scenario, app, flow, make, transport, result, story, run: () => checkRoundTrip(make, transport, target) };
 }
 
 test('direct execution uses the story returned by the module, independent of rank changes', async () => {
@@ -88,6 +88,7 @@ test('wrong team, route, extra step, altered mapper or request cannot run a scen
     f => { f.scenario.teamId = 99; }, f => { f.scenario.isActive = false; },
     f => { f.scenario.scheduling.type = 'interval'; }, f => { f.app.public = true; },
     f => { f.flow.push({ module: 'extra' }); }, f => { f.flow[1].mapper.limit = 2; },
+    f => { f.flow[4].mapper.storyId = '{{equal(3.id; 1)}}'; },
     f => { f.flow[2].module = 'app#other:getArticle'; }, f => { f.flow[3].onerror = [{ module: 'extra' }]; },
     f => { f.flow[2].routes = []; }, f => { f.flow[1].parameters = { account: 1 }; },
     f => { f.make.sdk.modules.getSection = async () => '{}'; },
@@ -172,4 +173,60 @@ test('the CLI also runs when the path to the checkout is a symlink', async t => 
   const result = spawnSync(process.execPath, [join(link, 'verify.mjs')], { encoding: 'utf8' });
   assert.equal(result.status, 0);
   assert.match(result.stdout, /Offline/);
+});
+
+test('status envelopes and nonsecret verdicts cannot substitute for a story comparison', async () => {
+  for (const outputs of [{ statusCode: 200 }, { matched: true }, null, '<html>Sign in</html>']) {
+    const f = fixture();
+    f.result.outputs = outputs;
+    await assert.rejects(f.run, /invalid scenario output/i);
+    assert.deepEqual(f.calls.map(([kind]) => kind), ['scenario']);
+  }
+  for (const response of [{ output: null }, { output: '<html>Sign in</html>' }, { output: { statusCode: 200 } }]) {
+    const f = fixture();
+    f.transport.callEndpoint = async () => response;
+    await assert.rejects(f.run, /Direct article/);
+  }
+});
+
+test('article URL parity accepts absent text-story URLs and requires typed, matching values', async () => {
+  for (const [direct, mapped] of [[null, ''], ['', undefined], ['https://example.com/', 'https://example.com/']]) {
+    const f = fixture();
+    f.story.url = direct;
+    f.result.outputs.articleUrl = mapped;
+    await f.run();
+  }
+  const f = fixture();
+  f.story.url = f.result.outputs.articleUrl = 1;
+  await assert.rejects(f.run);
+});
+
+test('report the failed request stage without replaying or disclosing the response', async () => {
+  const scenario = fixture();
+  let runs = 0;
+  scenario.make.scenarios.run = async () => {
+    runs++;
+    throw Error('private runner diagnostic');
+  };
+  await assert.rejects(scenario.run, error => {
+    assert.match(error.message, /Scenario run request failed/);
+    assert.doesNotMatch(error.message, /private runner diagnostic/);
+    return true;
+  });
+  assert.equal(runs, 1);
+  assert.equal(scenario.calls.length, 0);
+
+  const direct = fixture();
+  let attempts = 0;
+  direct.transport.callEndpoint = async () => {
+    attempts++;
+    throw Object.assign(Error('private provider diagnostic'), { statusCode: 403 });
+  };
+  await assert.rejects(direct.run, error => {
+    assert.match(error.message, /Direct Endpoint request failed.*403/);
+    assert.doesNotMatch(error.message, /private provider diagnostic/);
+    return true;
+  });
+  assert.equal(attempts, 1);
+  assert.deepEqual(direct.calls.map(([kind]) => kind), ['scenario']);
 });
