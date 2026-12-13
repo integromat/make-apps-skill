@@ -1,6 +1,6 @@
 ---
 name: make-custom-apps
-description: Builds, extends, reviews, and tests Make custom (SDK) apps from real API contracts. Covers connections, modules, RPCs, webhooks, app IML functions, and API-change maintenance; not native apps, scenario building, or consuming existing Endpoints.
+description: Builds, extends, reviews, and tests Make custom (SDK) apps from real API contracts. Covers SDK Endpoint definitions, building scenario modules on top of Endpoints, connections, RPCs, webhooks, app IML functions and API changes. For running an existing Endpoint or assembling a scenario, use the corresponding execution or scenario skill.
 metadata:
   version: "0.3.0" # x-release-please-version
 ---
@@ -13,6 +13,29 @@ development, organization Custom Functions. Scenarios →
 [make-endpoints](https://github.com/integromat/make-skills/blob/main/skills/make-endpoints/SKILL.md). No required model/editor/private KB/company account.
 Skill installation grants neither tools nor permissions; package installation grants no permissions,
 runtime enablement or publication.
+
+## Build scenario modules on top of SDK Endpoints
+
+When an app needs reusable API operations, define each regular request once as an Endpoint.
+Create the scenario module separately in the same app version. Its Communication can be as small as
+
+```json
+{
+  "endpoint": "getArticle",
+  "input": { "articleId": "{{parameters.articleId}}" },
+  "response": { "output": "{{body}}" }
+}
+```
+
+The scenario runs the module. SDK and AI callers can call the Endpoint directly. Several modules
+can reuse it with different forms and outputs. A compound Action can call more than one Endpoint.
+Keep authentication in Base and the connection. Put form fields, selectors, paging and bundle
+mapping in the module. Use this pattern for Action, Search and Universal modules. Triggers and
+webhooks cannot use the directive.
+
+A module-only app is valid. Once the app defines Endpoints, include `arbitraryCall` as required by
+[Make](https://developers.make.com/custom-apps-documentation/app-components/endpoints#arbitrary-call-endpoint).
+For the full flow, follow [Endpoint to module, end to end](references/endpoint-module-e2e.md).
 
 ## SDK-first: direct Make TypeScript SDK authoring
 
@@ -69,17 +92,17 @@ contract/access.
 2. **Design.** Coverage matrix: operation → method/path/version, auth/scopes, path/query/body
    inputs, list/item outputs, pagination/errors/limits → component. Keep omissions/provider limits
    visible. First-class actions/searches; universal API-call is fallback,
-   universal-only/connection-only explicitly scoped/labeled. Optional Endpoints-first apps may layer
-   Search/Action/Trigger/Universal modules over sibling Endpoints with per-parameter JSON Schema
-   inputs (see [SDK Endpoints](references/sdk-endpoints.md#3a-building-modules-on-top-of-endpoints-endpoints-first-pattern)
-   and the [ohmyho.st example](examples/app-examples/ohmyhost/README.md)); RPCs still use Base HTTP
-   requests directly. Selectors/dependent inputs/dynamic schemas → RPCs, not bare IDs; selector ≠ output schema. Polling state ≠ webhook lifecycle:
-   registration/verification/events/deletion belong together. App helpers use the documented
+   universal-only/connection-only explicitly scoped/labeled. Map each module to its
+   [Endpoint inputs](references/sdk-endpoints.md#3a-building-modules-on-top-of-endpoints-endpoints-first-pattern)
+   before writing IML. Use RPCs for selectors and dynamic fields. Test delegated RPCs on the
+   target runtime and keep a Base-backed fallback for the [observed EU1 failure](references/parameters-and-rpcs.md#dynamic-options-rpcs).
+   For event delivery, distinguish polling state from the webhook lifecycle. Webhook
+   registration, verification, delivery and deletion belong together. App helpers use the documented
    runtime. Reuse verified components where authorized; corrections stay grounded.
-3. **Build.** Dependencies first: app → Base → connections/functions → RPCs/webhooks →
-   modules/endpoints. New app: `make.sdk.apps.create` (`private: true`; every other field per the
-   actual contract, e.g. required `audience` verified, not guessed) → Base → component calls;
-   existing app: update the inventoried target. Keep returned app/version/component IDs; upload
+3. **Build.** Create the app, Base, connections and helpers first. Create any Endpoints
+   before the modules or RPCs that call them. Bind webhooks before instant triggers.
+   For a new private app, use `make.sdk.apps.create` with `private: true` and verified required
+   fields such as `audience`. For an existing app, update the inventoried target. Keep returned app/version/component IDs; upload
    full section source strings with `setSection`, read back with `getSection`. (MCP route:
    `custom_app_create` → `custom_app_base_set` → component tools.) New authenticated RPC: configure CREATE, then UPDATE its connection,
    then detail-read. Preserve export format; change generators, regenerate. Respect Base inheritance
@@ -143,6 +166,8 @@ apps/installers or current-provider behavior.
 | Epoch/polling/dedup/instant triggers/webhook lifecycle | [Triggers](references/webhooks-and-polling.md) |
 | App helpers/tests | [IML functions](references/iml-functions.md) |
 | Endpoint definitions/capability checks | [SDK Endpoints](references/sdk-endpoints.md) |
+| Create a module from an Endpoint and verify both paths | [Hacker News walkthrough](references/endpoint-module-e2e.md) |
+| Add authentication to the same pattern | [Brave Search and Langfuse](references/endpoint-connections.md) |
 | Interface/auth/upload/readback/visibility/release | [Tooling](references/tooling-and-release.md) |
 | Review/severity/QA cases/evidence | [QA](references/review-and-qa.md) |
 | Auditing an app against the rules (applicability tables, sweeps) | [Review sweeps](references/review-sweeps.md) |

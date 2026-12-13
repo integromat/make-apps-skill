@@ -1,0 +1,32 @@
+{
+  "condition": "{{parameters.method === 'GET' && length(parameters.url) <= 160 && (parameters.url === '/search' || parameters.url === '/search_by_date' || substring(parameters.url, 0, 7) === '/items/' || substring(parameters.url, 0, 7) === '/users/') && !contains(parameters.url, '..') && !contains(parameters.url, '%') && !contains(parameters.url, '?') && !contains(parameters.url, '#') && !contains(parameters.url, '//') && !contains(encodeURL(parameters.url), '%5C')}}",
+  "url": "{{parameters.url}}",
+  "method": "GET",
+  "headers": {
+    "{{...}}": "{{pick(parameters.headers, 'accept-language')}}"
+  },
+  "qs": {
+    "{{...}}": "{{pick(parameters.qs, 'query', 'tags', 'page', 'hitsPerPage', 'numericFilters')}}"
+  },
+  "followRedirects": false,
+  "followAllRedirects": false,
+  "response": {
+    "output": {
+      "statusCode": "{{statusCode}}",
+      "headers": {
+        "content-type": "{{headers.`content-type`}}",
+        "retry-after": "{{headers.`retry-after`}}"
+      },
+      "body": "{{body}}"
+    }
+  },
+  "log": {
+    "sanitize": [
+      "request.url",
+      "request.headers",
+      "request.qs",
+      "request.body",
+      "response.body"
+    ]
+  }
+}

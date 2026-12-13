@@ -11,5 +11,12 @@
   },
   "response": {
     "output": "{{body}}"
+  },
+  "log": {
+    "sanitize": [
+      "request.headers.authorization",
+      "request.body",
+      "response.body"
+    ]
   }
 }

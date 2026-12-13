@@ -1,0 +1,76 @@
+[
+  {
+    "name": "url",
+    "label": "URL",
+    "required": true,
+    "help": "Use /items/8863, /users/jl, /search or /search_by_date relative to the Algolia HN API.",
+    "type": "json",
+    "schema": {
+      "type": "string",
+      "pattern": "^/(?:search(?:_by_date)?|items/[1-9][0-9]*|users/[A-Za-z0-9_-]+)$",
+      "maxLength": 160
+    }
+  },
+  {
+    "name": "method",
+    "label": "Method",
+    "required": true,
+    "help": "The Hacker News API example accepts GET only.",
+    "type": "json",
+    "schema": {
+      "type": "string",
+      "enum": [
+        "GET"
+      ],
+      "default": "GET"
+    }
+  },
+  {
+    "name": "headers",
+    "label": "Headers",
+    "required": false,
+    "help": "Optional accept-language header, for example en.",
+    "type": "json",
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "accept-language": {
+          "type": "string",
+          "pattern": "^[A-Za-z-]{1,32}$"
+        }
+      }
+    }
+  },
+  {
+    "name": "qs",
+    "label": "Query string",
+    "required": false,
+    "help": "Optional query, tags, page, hitsPerPage and numericFilters fields for searches.",
+    "type": "json",
+    "schema": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "query",
+          "tags",
+          "page",
+          "hitsPerPage",
+          "numericFilters"
+        ]
+      },
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number"
+        ]
+      }
+    }
+  },
+  {
+    "name": "body",
+    "label": "Body",
+    "type": "any",
+    "help": "Unused for GET. Leave this field empty."
+  }
+]

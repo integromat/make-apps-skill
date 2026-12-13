@@ -42,11 +42,25 @@
           "label": "Created at"
         }
       ]
-    }
+    },
+    "help": "Projects on the current page."
   },
   {
     "name": "next_cursor",
     "type": "text",
-    "label": "Next cursor"
+    "label": "Next cursor",
+    "help": "Pass this cursor on the next request, if present."
+  },
+  {
+    "name": "next_step",
+    "type": "text",
+    "label": "Next step",
+    "help": "Guidance returned for an empty initial page, if present."
+  },
+  {
+    "name": "say_to_user",
+    "type": "text",
+    "label": "Message",
+    "help": "Optional provider guidance for the user."
   }
 ]

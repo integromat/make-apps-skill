@@ -19,9 +19,73 @@ function filesUnder(root) {
 }
 
 function checkInputs(communication, definitions, label) {
-  const names = new Set(definitions.map((field) => field.name));
+  const names = new Set();
+  for (const field of definitions) {
+    assert.ok(typeof field.name === 'string' && field.name.trim(), `Missing input name in ${label}`);
+    assert.ok(!names.has(field.name), `Duplicate input ${field.name} in ${label}`);
+    names.add(field.name);
+  }
   for (const match of JSON.stringify(communication).matchAll(/parameters\.([A-Za-z_]\w*)/g)) {
     assert.ok(names.has(match[1]), `Undeclared input ${match[1]} in ${label}`);
+  }
+}
+
+function isObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+// A delegated call has two contracts. checkInputs checks expressions against the module form.
+// Here we check the keys sent to the Endpoint, including the effective input on later pages.
+// This cannot prove the types or values produced by IML at runtime.
+export function checkEndpointModule(communication, contracts, label) {
+  const steps = Array.isArray(communication) ? communication : [communication];
+  assert.ok(steps.length, `${label}: missing Endpoint call`);
+  for (const [index, step] of steps.entries()) {
+    const where = `${label} step ${index + 1}`;
+    assert.ok(isObject(step), `${where}: expected a request object`);
+    for (const key of ['url', 'method', 'headers', 'qs', 'body', 'encodeUrl', 'ca', 'type', 'gzip',
+      'aws', 'followRedirects', 'followAllRedirects', 'oauth', 'agency']) {
+      assert.ok(!Object.hasOwn(step, key), `${where}: HTTP directive ${key} cannot accompany endpoint`);
+    }
+    assert.ok(!Object.hasOwn(step, 'endpointPagination'), `${where}: replace endpointPagination with pagination`);
+    assert.ok(!Object.hasOwn(step.response ?? {}, 'trigger'), `${where}: a trigger cannot delegate`);
+
+    const target = checkCall(step.endpoint, step.input, where);
+    if (!Object.hasOwn(step, 'pagination')) continue;
+    const page = step.pagination;
+    const path = `${where} pagination`;
+    assert.ok(isObject(page), `${path} must be an object`);
+    for (const key of Object.keys(page)) {
+      assert.ok(['endpoint', 'input', 'mergeWithParent', 'condition'].includes(key), `${path}: unknown directive ${key}`);
+    }
+    const { endpoint = target, input = {}, mergeWithParent = true } = page;
+    assert.equal(typeof mergeWithParent, 'boolean', `${path}: mergeWithParent must be a boolean`);
+    if (Object.hasOwn(page, 'condition')) {
+      assert.ok(['string', 'boolean'].includes(typeof page.condition), `${path}: invalid condition`);
+    }
+    assert.ok(isObject(input), `${path}: input must be an object`);
+    checkCall(endpoint, mergeWithParent ? { ...step.input, ...input } : input, path, true);
+  }
+
+  function checkCall(endpoint, input = {}, where, pagination = false) {
+    const name = isObject(endpoint) ? endpoint.name : endpoint;
+    assert.ok(typeof name === 'string' && contracts.has(name), `${where}: Unknown Endpoint ${name}`);
+    if (isObject(endpoint)) {
+      for (const key of Object.keys(endpoint)) {
+        assert.ok(key === 'name' || (!pagination && key === 'connection' && typeof endpoint.connection === 'string'),
+          `${where}: invalid endpoint.${key}`);
+      }
+    }
+    assert.ok(isObject(input), `${where}: input must be an object`);
+    const fields = contracts.get(name);
+    for (const key of Object.keys(input)) {
+      assert.ok(fields.some((field) => field.name === key), `${where}: Unknown input ${key} for ${name}`);
+    }
+    for (const field of fields) {
+      assert.ok(!field.required || Object.hasOwn(input, field.name),
+        `${where}: Missing required input ${field.name} for ${name}`);
+    }
+    return name;
   }
 }
 
@@ -249,12 +313,31 @@ export function validateExamples(root = DEFAULT_EXAMPLES) {
   const omhEndpoints = new Set(['listProjects', 'executeSql', 'createDatabaseWatch', 'createDatabaseWebhook',
     'getSqlExport', 'createSqlExportDownloadLink', 'arbitraryCall']);
   const omhRpcs = new Set(['listProjects', 'listDatabaseTables', 'listTableColumns', 'listWebhookEventTypes']);
+  const contracts = new Map();
   for (const ep of omhEndpoints) {
     const epApi = read(`app-examples/ohmyhost/endpoints/${ep}/api.imljson`);
     const epInputs = read(`app-examples/ohmyhost/endpoints/${ep}/inputParameters.imljson`);
+    assert.ok(isObject(epApi) && !Object.hasOwn(epApi, 'endpoint') && !Object.hasOwn(epApi, 'input') &&
+      !Object.hasOwn(epApi, 'pagination'), `Endpoint ${ep} cannot delegate, paginate, or contain multiple requests`);
     checkInputs(epApi, epInputs, `ohmyhost endpoint ${ep}`);
+    contracts.set(ep, epInputs);
+    if (ep === 'arbitraryCall') {
+      const outputs = read(`app-examples/ohmyhost/endpoints/${ep}/outputParameters.imljson`);
+      assert.deepEqual(epInputs.map((p) => p.name).sort(), ['body', 'headers', 'method', 'qs', 'url'],
+        'arbitraryCall input names');
+      assert.deepEqual(epInputs.filter((p) => p.required).map((p) => p.name).sort(), ['method', 'url'],
+        'arbitraryCall required inputs');
+      assert.deepEqual(outputs.map((p) => p.name).sort(), ['body', 'headers', 'statusCode'],
+        'arbitraryCall output names');
+      for (const field of [...epInputs, ...outputs]) {
+        assert.ok(typeof field.help === 'string' && field.help.trim(), `arbitraryCall.${field.name} needs help`);
+      }
+    }
     for (const p of epInputs) {
-      assert.equal(typeof p.name, 'string', `ohmyhost endpoint ${ep} input missing name`);
+      if (ep === 'arbitraryCall' && p.name === 'body') {
+        assert.equal(p.type, 'any', 'arbitraryCall.body must use type "any"');
+        continue;
+      }
       assert.equal(p.type, 'json', `ohmyhost endpoint ${ep}.${p.name} must use per-parameter type "json"`);
       assert.ok(p.schema && typeof p.schema === 'object' && !Array.isArray(p.schema),
         `ohmyhost endpoint ${ep}.${p.name} missing schema`);
@@ -267,11 +350,7 @@ export function validateExamples(root = DEFAULT_EXAMPLES) {
     const modInputs = [...read(`app-examples/ohmyhost/modules/${mod}/parameters.imljson`),
       ...read(`app-examples/ohmyhost/modules/${mod}/expect.imljson`)];
     checkInputs(modApi, modInputs, `ohmyhost module ${mod}`);
-    const steps = Array.isArray(modApi) ? modApi : [modApi];
-    for (const step of steps) {
-      const targetEp = typeof step.endpoint === 'string' ? step.endpoint : step.endpoint?.name;
-      assert.ok(targetEp && omhEndpoints.has(targetEp), `ohmyhost module ${mod} must target a declared endpoint`);
-    }
+    checkEndpointModule(modApi, contracts, `ohmyhost module ${mod}`);
     for (const match of JSON.stringify(modInputs).matchAll(/rpc:\/\/([A-Za-z][A-Za-z0-9_]*)/g)) {
       assert.ok(omhRpcs.has(match[1]), `ohmyhost module ${mod} references unknown RPC ${match[1]}`);
     }

@@ -1,0 +1,59 @@
+[
+  {
+    "name": "keyword",
+    "type": "text",
+    "label": "Keyword",
+    "help": "Enter words or a phrase, or leave empty to search by tags."
+  },
+  {
+    "name": "tags",
+    "type": "select",
+    "label": "Tags",
+    "multiple": true,
+    "options": [
+      {
+        "label": "Ask HN",
+        "value": "ask_hn"
+      },
+      {
+        "label": "Comment",
+        "value": "comment"
+      },
+      {
+        "label": "Front page",
+        "value": "front_page"
+      },
+      {
+        "label": "Poll",
+        "value": "poll"
+      },
+      {
+        "label": "Show HN",
+        "value": "show_hn"
+      },
+      {
+        "label": "Story",
+        "value": "story"
+      }
+    ],
+    "help": "Select tags the same item must match. For example, combine Story and Show HN. Story and Comment together match no items."
+  },
+  {
+    "name": "returnAll",
+    "type": "boolean",
+    "label": "Return all available items",
+    "default": false,
+    "help": "Returns up to 1,000 matches and ignores Limit. This is the maximum search window."
+  },
+  {
+    "name": "limit",
+    "type": "uinteger",
+    "label": "Limit",
+    "default": 100,
+    "validate": {
+      "min": 1,
+      "max": 1000
+    },
+    "help": "Maximum number of items across all pages when Return all available items is off."
+  }
+]

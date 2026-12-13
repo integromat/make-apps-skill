@@ -1,0 +1,23 @@
+{
+  "baseUrl": "https://hn.algolia.com/api/v1",
+  "headers": {
+    "Accept": "application/json"
+  },
+  "response": {
+    "error": {
+      "message": "Hacker News search failed (HTTP {{statusCode}}).",
+      "400": {
+        "message": "Hacker News rejected the search parameters (HTTP 400). Check the query and filters."
+      },
+      "404": {
+        "message": "Hacker News could not find this item or user (HTTP 404)."
+      },
+      "429": {
+        "message": "Hacker News search rate limit reached (HTTP 429). Try again later."
+      },
+      "500": {
+        "message": "Hacker News search failed (HTTP 500). For a profile lookup, verify the username and letter case before retrying."
+      }
+    }
+  }
+}

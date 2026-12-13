@@ -17,6 +17,7 @@
     "test:package": "python3 -B -m unittest discover -s tests -p \"test_*.py\" -v",
     "test:sdk": "node scripts/test-sdk-example.mjs",
     "build": "python3 scripts/build-skill.py",
-    "check-build": "python3 scripts/build-skill.py --check"
+    "check-build": "python3 scripts/build-skill.py --check",
+    "test:e2e": "node --test tests/endpoint-module-e2e.test.mjs"
   }
 }

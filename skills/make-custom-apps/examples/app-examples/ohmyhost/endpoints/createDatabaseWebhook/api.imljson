@@ -18,7 +18,8 @@
       "request.headers.authorization",
       "request.body.url",
       "response.body.secret",
-      "response.body.url"
+      "response.body.url",
+      "request.body.headers"
     ]
   },
   "response": {

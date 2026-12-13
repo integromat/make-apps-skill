@@ -1,0 +1,21 @@
+{
+  "endpoint": "searchItems",
+  "input": {
+    "query": "{{ifempty(parameters.keyword, undefined)}}",
+    "tags": "{{parameters.tags}}",
+    "page": 0,
+    "hitsPerPage": 100
+  },
+  "response": {
+    "iterate": "{{body.hits}}",
+    "output": "{{item}}",
+    "limit": "{{if(parameters.returnAll, 1000, ifempty(parameters.limit, 100))}}"
+  },
+  "pagination": {
+    "mergeWithParent": true,
+    "input": {
+      "page": "{{body.page + 1}}"
+    },
+    "condition": "{{length(body.hits) > 0 && body.page + 1 < body.nbPages && body.page < 9}}"
+  }
+}

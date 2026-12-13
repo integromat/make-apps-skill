@@ -1,0 +1,13 @@
+[
+  {
+    "name": "articleId",
+    "type": "json",
+    "label": "Article ID",
+    "required": true,
+    "schema": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "help": "Map Item ID from Search Items or use the digits after id= in a Hacker News item URL."
+  }
+]

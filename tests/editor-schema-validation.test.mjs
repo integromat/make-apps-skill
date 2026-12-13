@@ -36,6 +36,22 @@ for (const extension of ['imljson', 'json']) {
   });
 }
 
+for (const extension of ['imljson', 'json']) {
+  test(`Endpoint sections select the request and parameter schemas in .${extension} exports`, () => {
+    const endpoint = join('endpoints', 'listProjects');
+    assert.equal(schemaFor(join(endpoint, `api.${extension}`), {}), 'endpoint-api.json');
+    assert.equal(schemaFor(join(endpoint, `scope.${extension}`), []), 'scope.json');
+    for (const section of ['inputParameters', 'outputParameters']) {
+      const file = `${section}.${extension}`;
+      assert.equal(schemaFor(join(endpoint, file), []), 'parameters.json');
+      assert.equal(schemaFor(join('apps', 'example', endpoint, file), {}), 'parameters.json');
+      assert.equal(schemaFor(join('modules', 'listProjects', file), []), null);
+      assert.equal(schemaFor(join(endpoint, 'fixtures', file), []), null);
+      assert.equal(schemaFor(file, []), null);
+    }
+  });
+}
+
 test('connection api still selects its schema from OAuth communication content', () => {
   const path = join('connections', 'oauth', 'api.imljson');
   assert.equal(schemaFor(path, { authorize: { url: '/authorize' } }), 'api-oauth.json');

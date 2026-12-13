@@ -1,0 +1,106 @@
+[
+  {
+    "name": "objectID",
+    "type": "text",
+    "label": "Item ID"
+  },
+  {
+    "name": "title",
+    "type": "text",
+    "label": "Title"
+  },
+  {
+    "name": "url",
+    "type": "text",
+    "label": "URL"
+  },
+  {
+    "name": "author",
+    "type": "text",
+    "label": "Author"
+  },
+  {
+    "name": "points",
+    "type": "number",
+    "label": "Points"
+  },
+  {
+    "name": "num_comments",
+    "type": "number",
+    "label": "Number of comments"
+  },
+  {
+    "name": "story_text",
+    "type": "text",
+    "label": "Story text"
+  },
+  {
+    "name": "comment_text",
+    "type": "text",
+    "label": "Comment text"
+  },
+  {
+    "name": "story_id",
+    "type": "number",
+    "label": "Story ID"
+  },
+  {
+    "name": "story_title",
+    "type": "text",
+    "label": "Story title"
+  },
+  {
+    "name": "story_url",
+    "type": "text",
+    "label": "Story URL"
+  },
+  {
+    "name": "parent_id",
+    "type": "number",
+    "label": "Parent ID"
+  },
+  {
+    "name": "children",
+    "type": "array",
+    "label": "Child IDs",
+    "spec": {
+      "type": "number"
+    }
+  },
+  {
+    "name": "parts",
+    "type": "array",
+    "label": "Poll option IDs",
+    "spec": {
+      "type": "number"
+    }
+  },
+  {
+    "name": "_tags",
+    "type": "array",
+    "label": "Tags",
+    "spec": {
+      "type": "text"
+    }
+  },
+  {
+    "name": "created_at",
+    "type": "date",
+    "label": "Created at"
+  },
+  {
+    "name": "created_at_i",
+    "type": "number",
+    "label": "Created at (Unix seconds)"
+  },
+  {
+    "name": "updated_at",
+    "type": "date",
+    "label": "Updated at"
+  },
+  {
+    "name": "_highlightResult",
+    "type": "collection",
+    "label": "Highlighted matches"
+  }
+]

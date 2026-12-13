@@ -1,0 +1,34 @@
+[
+  {
+    "name": "statusCode",
+    "label": "Status code",
+    "type": "number",
+    "help": "HTTP status returned by the provider."
+  },
+  {
+    "name": "headers",
+    "label": "Headers",
+    "type": "collection",
+    "help": "Safe response headers.",
+    "spec": [
+      {
+        "name": "content-type",
+        "label": "Content type",
+        "type": "text",
+        "help": "Response media type."
+      },
+      {
+        "name": "retry-after",
+        "label": "Retry after",
+        "type": "text",
+        "help": "Provider retry interval."
+      }
+    ]
+  },
+  {
+    "name": "body",
+    "label": "Body",
+    "type": "any",
+    "help": "Response body returned by the provider."
+  }
+]

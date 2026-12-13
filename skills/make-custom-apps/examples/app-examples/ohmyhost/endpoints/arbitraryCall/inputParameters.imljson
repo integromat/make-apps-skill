@@ -1,20 +1,21 @@
 [
   {
-    "name": "path",
+    "name": "url",
+    "label": "URL",
+    "help": "Enter a relative path under https://app.ohmyho.st, such as /v1/projects. Supply query parameters separately.",
     "type": "json",
-    "label": "Relative /v1 path",
-    "help": "Must start with /v1/, e.g. /v1/projects.",
     "required": true,
     "schema": {
       "type": "string",
-      "pattern": "^/v1/",
-      "description": "Path relative to https://app.ohmyho.st starting with /v1/."
+      "pattern": "^/v1/[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*$",
+      "maxLength": 1024
     }
   },
   {
     "name": "method",
+    "label": "Method",
+    "help": "Choose the HTTP method documented for the operation.",
     "type": "json",
-    "label": "HTTP method",
     "required": true,
     "schema": {
       "type": "string",
@@ -22,42 +23,71 @@
         "GET",
         "POST",
         "PUT",
-        "PATCH",
         "DELETE"
-      ]
-    }
-  },
-  {
-    "name": "qs",
-    "type": "json",
-    "label": "Query parameters",
-    "required": false,
-    "schema": {
-      "type": "object",
-      "additionalProperties": true,
-      "description": "Optional query parameters object."
+      ],
+      "default": "GET"
     }
   },
   {
     "name": "headers",
-    "type": "json",
     "label": "Headers",
+    "help": "Use lowercase idempotency-key or if-match only. The connection supplies authorization.",
+    "type": "json",
     "required": false,
     "schema": {
       "type": "object",
-      "additionalProperties": {
-        "type": "string"
-      },
-      "description": "Optional extra request headers."
+      "additionalProperties": false,
+      "properties": {
+        "idempotency-key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$"
+        },
+        "if-match": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$"
+        }
+      }
+    }
+  },
+  {
+    "name": "qs",
+    "label": "Query string",
+    "help": "Use limit, cursor, search or environment where supported by the selected route.",
+    "type": "json",
+    "required": false,
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "minimum": 1,
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "cursor": {
+          "type": "string"
+        },
+        "search": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        }
+      }
     }
   },
   {
     "name": "body",
-    "type": "json",
-    "label": "Request body",
-    "required": false,
-    "schema": {
-      "description": "Optional JSON request body."
-    }
+    "label": "Body",
+    "help": "Map a JSON value directly. GET ignores the body.",
+    "type": "any",
+    "required": false
   }
 ]

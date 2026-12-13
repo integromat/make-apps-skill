@@ -2,16 +2,33 @@
   {
     "name": "statusCode",
     "type": "uinteger",
-    "label": "Status code"
+    "label": "Status code",
+    "help": "HTTP status returned by ohmyho.st."
   },
   {
     "name": "headers",
     "type": "collection",
-    "label": "Headers"
+    "label": "Headers",
+    "help": "Selected response headers from ohmyho.st.",
+    "spec": [
+      {
+        "name": "content-type",
+        "type": "text",
+        "label": "Content type",
+        "help": "Media type of the response."
+      },
+      {
+        "name": "retry-after",
+        "type": "text",
+        "label": "Retry after",
+        "help": "How long the provider asks callers to wait, when supplied."
+      }
+    ]
   },
   {
     "name": "body",
     "type": "any",
-    "label": "Body"
+    "label": "Body",
+    "help": "Response body returned by ohmyho.st. This can include private data."
   }
 ]

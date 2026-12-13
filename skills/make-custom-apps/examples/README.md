@@ -1,6 +1,6 @@
 # Custom-app component examples
 
-A directly reused [library of 71 copied/adapted examples](copied-snippets/README.md), five focused component examples and 15 privacy-normalized historical app exports. The folders that hold app section sets and exports are indexed in [app-examples](app-examples/README.md); the custom IML helper and the copied snippets stay at this level. These are **teaching sections/templates and reading material, not deployable apps**. The folders are a local example convention, not an official universal Make SDK project layout.
+A directly reused [library of 71 copied/adapted examples](copied-snippets/README.md), six focused component examples and 15 privacy-normalized historical app exports. The folders that hold app section sets and exports are indexed in [app-examples](app-examples/README.md); the custom IML helper and the copied snippets stay at this level. These are **teaching sections/templates and reading material, not deployable apps**. The folders are a local example convention, not an official universal Make SDK project layout.
 
 The 15 historical exports in [app-examples](app-examples/README.md#historical-reference-exports) are normalized and anonymized: placeholders replace account-specific values, and no raw or private app export or credentials are bundled. Their samples are preserved privacy-normalized source data: no provider-response provenance or current provider behavior is certified. Imported helper code and helper `test.json` files were not executed. The files are supplied as reference data; each README states its own setup, dependency, alias, shared-connection/webhook and validation limits, and no standalone or live provider validation is claimed.
 
@@ -8,6 +8,7 @@ Map each file to the section or fragment specified by its README/manifest; copie
 
 | Example | Teaches | Status |
 | --- | --- | --- |
+| [Hacker News](app-examples/hacker-news/README.md) | Build Actions and Search from sibling Endpoints, then compare scenario output with a direct SDK call | Public reads, offline fixtures and a separate opt-in live test |
 | [ohmyho.st Endpoints-first](app-examples/ohmyhost/README.md) | Modules delegating to Endpoints, per-parameter JSON Schema `inputParameters`, compound export step, cascading Base-backed RPCs | Public-API teaching slice; static repo checks only |
 | [GitHub search](app-examples/github-search/README.md) | Search inputs, output interface, one-based pagination; a typed `@makehq/sdk` script that creates a private app and reads each section back | Public-read section example; SDK script mock-tested, never run live |
 | [GitHub polling](app-examples/github-polling/README.md) | Date/ID ordering and Epoch overrides | Public-read section example |
@@ -45,4 +46,4 @@ node --test path/to/make-custom-apps/examples/custom-iml/default-if-null.test.mj
 - **Historical exports:** parse/link/static reading only, as each README lists. Imported helpers and `test.json` files were not executed; this is neither standalone validation nor current-provider certification.
 - **Not performed:** Make component creation/upload/readback, IML evaluation, authorization/refresh, pagination/cursor execution, provider delivery, or webhook write tests. Passing offline checks does not make the disabled webhook deployable.
 
-For the five focused teaching examples, samples are invented **UI example values**, clearly not observed provider responses. For the 15 historical exports, samples are retained privacy-normalized reference data with no guarantee of matching a provider's behavior. Every example lists its assumptions, placeholders, sources, and remaining credential/live tests. Never replace committed placeholders with secrets.
+For the six focused teaching examples, samples are invented **UI example values**, clearly not observed provider responses. For the 15 historical exports, samples are retained privacy-normalized reference data with no guarantee of matching a provider's behavior. Every example lists its assumptions, placeholders, sources, and remaining credential/live tests. Never replace committed placeholders with secrets.

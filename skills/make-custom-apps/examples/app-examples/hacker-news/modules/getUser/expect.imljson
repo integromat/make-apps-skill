@@ -1,0 +1,12 @@
+[
+  {
+    "name": "username",
+    "type": "text",
+    "label": "Username",
+    "required": true,
+    "validate": {
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "help": "Enter a case-sensitive Hacker News username or map the Author field from a search result."
+  }
+]

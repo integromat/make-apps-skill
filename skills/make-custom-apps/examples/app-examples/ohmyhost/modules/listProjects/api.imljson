@@ -9,6 +9,7 @@
     "limit": "{{parameters.limit}}"
   },
   "pagination": {
+    "mergeWithParent": true,
     "input": {
       "cursor": "{{body.next_cursor}}"
     },

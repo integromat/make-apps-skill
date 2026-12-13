@@ -1,0 +1,27 @@
+{
+  "id": 101,
+  "title": "Show HN: An example project",
+  "url": "https://example.com/project",
+  "type": "story",
+  "text": null,
+  "author": "demo_user",
+  "points": 7,
+  "created_at": "2026-01-01T00:00:00.000Z",
+  "created_at_i": 1767225600,
+  "story_id": 101,
+  "parent_id": null,
+  "options": [],
+  "children": [
+    {
+      "id": 102,
+      "author": "demo_reader",
+      "type": "comment",
+      "text": "Thank you for sharing.",
+      "created_at": "2026-01-01T00:10:00.000Z",
+      "created_at_i": 1767226200,
+      "parent_id": 101,
+      "story_id": 101,
+      "children": []
+    }
+  ]
+}

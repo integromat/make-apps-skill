@@ -1,6 +1,7 @@
 {
   "url": "/v1/projects/{{encodeURL(parameters.projectId)}}/exports/{{encodeURL(parameters.exportId)}}/download-links",
   "method": "POST",
+  "body": "{{undefined}}",
   "log": {
     "sanitize": [
       "request.headers.authorization",

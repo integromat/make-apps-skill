@@ -1,0 +1,13 @@
+{
+  "endpoint": "arbitraryCall",
+  "input": {
+    "url": "{{parameters.url}}",
+    "method": "{{parameters.method}}",
+    "headers": "{{toCollection(parameters.headers, 'key', 'value')}}",
+    "qs": "{{toCollection(parameters.qs, 'key', 'value')}}",
+    "body": "{{undefined}}"
+  },
+  "response": {
+    "output": "{{body}}"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "endpoint": "getArticle",
+  "input": {
+    "articleId": "{{parameters.articleId}}"
+  },
+  "response": {
+    "output": "{{if(parameters.includeComments, body, omit(body, 'children'))}}"
+  }
+}

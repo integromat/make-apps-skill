@@ -1,0 +1,21 @@
+{
+  "objectID": "101",
+  "title": "Show HN: An example project",
+  "url": "https://example.com/project",
+  "author": "demo_user",
+  "points": 7,
+  "num_comments": 1,
+  "story_id": 101,
+  "children": [
+    102
+  ],
+  "_tags": [
+    "story",
+    "author_demo_user",
+    "story_101",
+    "show_hn"
+  ],
+  "created_at": "2026-01-01T00:00:00Z",
+  "created_at_i": 1767225600,
+  "updated_at": "2026-01-01T00:10:00Z"
+}

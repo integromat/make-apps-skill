@@ -1,0 +1,146 @@
+[
+  {
+    "name": "id",
+    "type": "number",
+    "label": "Item ID"
+  },
+  {
+    "name": "type",
+    "type": "text",
+    "label": "Item type"
+  },
+  {
+    "name": "title",
+    "type": "text",
+    "label": "Title"
+  },
+  {
+    "name": "url",
+    "type": "text",
+    "label": "URL"
+  },
+  {
+    "name": "author",
+    "type": "text",
+    "label": "Author"
+  },
+  {
+    "name": "text",
+    "type": "text",
+    "label": "Text"
+  },
+  {
+    "name": "points",
+    "type": "number",
+    "label": "Points"
+  },
+  {
+    "name": "story_id",
+    "type": "number",
+    "label": "Story ID"
+  },
+  {
+    "name": "parent_id",
+    "type": "number",
+    "label": "Parent ID"
+  },
+  {
+    "name": "created_at",
+    "type": "date",
+    "label": "Created at"
+  },
+  {
+    "name": "created_at_i",
+    "type": "number",
+    "label": "Created at (Unix seconds)"
+  },
+  {
+    "name": "options",
+    "type": "array",
+    "label": "Poll option IDs",
+    "spec": {
+      "type": "number"
+    }
+  },
+  {
+    "name": "children",
+    "type": "array",
+    "label": "Comments",
+    "spec": {
+      "type": "collection",
+      "spec": [
+        {
+          "name": "id",
+          "type": "number",
+          "label": "Item ID"
+        },
+        {
+          "name": "type",
+          "type": "text",
+          "label": "Item type"
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "label": "Title"
+        },
+        {
+          "name": "url",
+          "type": "text",
+          "label": "URL"
+        },
+        {
+          "name": "author",
+          "type": "text",
+          "label": "Author"
+        },
+        {
+          "name": "text",
+          "type": "text",
+          "label": "Text"
+        },
+        {
+          "name": "points",
+          "type": "number",
+          "label": "Points"
+        },
+        {
+          "name": "story_id",
+          "type": "number",
+          "label": "Story ID"
+        },
+        {
+          "name": "parent_id",
+          "type": "number",
+          "label": "Parent ID"
+        },
+        {
+          "name": "created_at",
+          "type": "date",
+          "label": "Created at"
+        },
+        {
+          "name": "created_at_i",
+          "type": "number",
+          "label": "Created at (Unix seconds)"
+        },
+        {
+          "name": "options",
+          "type": "array",
+          "label": "Poll option IDs",
+          "spec": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "children",
+          "type": "array",
+          "label": "Replies",
+          "spec": {
+            "type": "collection"
+          }
+        }
+      ]
+    }
+  }
+]

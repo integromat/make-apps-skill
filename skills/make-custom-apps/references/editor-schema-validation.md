@@ -23,6 +23,11 @@ checked against `api-oauth.json` when it holds OAuth steps (`authorize`, `token`
 `install`, `installSpec` and the app metadata. The script lists them as not validated. Report them the same
 way: read them by hand, and do not count them as passed.
 
+The local validator checks Endpoint `inputParameters` and `outputParameters` against
+`parameters.json`. This extra mapping is a repository convention. Check the names and required
+fields sent by each delegating step against the target as well. A valid section can still call
+the wrong operation or pass the wrong field. See the [round-trip example](endpoint-module-e2e.md).
+
 ## 2. Read the warnings
 
 An unknown key (`additionalProperties`) or an invalid enum value usually means the runtime ignores or misreads

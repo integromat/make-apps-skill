@@ -13,7 +13,7 @@ shows a violation as a warning, for example a yellow underline reading "Property
 
 ## Which schema validates which component
 
-Taken from the source package's `contributes.jsonValidation`.
+The following table summarizes the [pinned extension's file associations](https://github.com/integromat/vscode-apps-sdk/blob/6ff5f3dd9960ccbeb24de3beb1cca935de89eaa0/package.json#L30).
 
 | Schema file | Validates |
 | --- | --- |
@@ -31,8 +31,17 @@ Taken from the source package's `contributes.jsonValidation`.
 | `enums.json`, `response.json`, `sources.json` | Shared definitions referenced from the files above |
 | none | The receiver `api` and `update` of a webhook, `install`, `installSpec` and the app metadata have no editor schema |
 
-[validate.mjs](validate.mjs) applies this mapping to an app directory. It is not part of the source package;
-it needs Ajv 8 with `strict: false` and `unicodeRegExp: false`, because the schemas do not load with Ajv's
-defaults.
+## Local validation of exported sections
+
+[validate.mjs](validate.mjs) reads component sections in an app directory as `.imljson` or `.json` files.
+It needs Ajv 8 with `strict: false` and `unicodeRegExp: false` because the schemas do not load with
+Ajv's defaults.
+
+[Make documents the shared parameter syntax](https://developers.make.com/custom-apps-documentation/app-components/endpoints#input-and-output-parameters)
+for Endpoint inputs and outputs. The local validator therefore applies `parameters.json` to
+`endpoints/<name>/inputParameters.imljson` and `endpoints/<name>/outputParameters.imljson`, including
+their `.json` equivalents. These two filename associations are a local convention. The pinned extension
+does not declare them. This checks the Forman definitions. Validate actual caller payloads, typed
+outputs and Endpoint-specific restrictions separately.
 
 See [editor schema validation](../editor-schema-validation.md) for how to apply them in a review.

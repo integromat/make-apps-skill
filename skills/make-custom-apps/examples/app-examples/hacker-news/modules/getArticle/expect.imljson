@@ -1,0 +1,19 @@
+[
+  {
+    "name": "articleId",
+    "type": "text",
+    "label": "Article ID",
+    "required": true,
+    "validate": {
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "help": "Map Item ID from Search Items or use the digits after id= in a Hacker News item URL."
+  },
+  {
+    "name": "includeComments",
+    "type": "boolean",
+    "label": "Include comments",
+    "default": false,
+    "help": "Include all nested replies in the Comments array. Large threads increase the bundle size."
+  }
+]

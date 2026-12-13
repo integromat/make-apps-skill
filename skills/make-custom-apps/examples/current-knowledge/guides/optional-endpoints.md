@@ -2,82 +2,101 @@
 
 Back to the [knowledge index](../README.md).
 
-An Endpoint is a callable operation definition an app can offer beside its ordinary modules. Callers use it through the SDK, CLI or tool surfaces rather than through a scenario module. This guide explains how to design one when the task asks for it and why an app that has none is not deficient.
+A module-only app can be complete without SDK Endpoints. Add them when the task
+calls for reusable operations. An Endpoint can serve direct SDK and AI callers
+and also back one or more scenario modules. Creating an Endpoint does not create
+a module. Scenario users add the separately defined module to their flow.
 
-## What is established and what is not
+## Choose a design
 
-**Source authority, stated plainly.** Endpoints are a real SDK feature. The published SDK types and this skill's own [SDK Endpoints reference](../../../references/sdk-endpoints.md) describe the definition sections, inputs, outputs, annotations and the create/update/readback sequence, so do not call the feature nonexistent or unverified. The public custom-app documentation pages do not give Endpoints the same full coverage that they give modules, connections and RPCs, so the *page-level* detail in this tree is limited to patterns that follow from documented neighbours: declared inputs, Base reuse and the relative-path rule of the universal module. For SDK specifics, follow the Endpoints reference, not this guide.
+| App design | What to build |
+| --- | --- |
+| Modules call the provider directly | Keep their existing HTTP contracts. No Endpoint is required simply to support a scenario. |
+| The app exposes SDK Endpoints | Give each regular Endpoint one provider request. Include the required [`arbitraryCall` Endpoint](https://developers.make.com/custom-apps-documentation/app-components/endpoints#arbitrary-call-endpoint) with a relative `url`, `method`, `headers`, `qs` and `body`. |
+| A scenario should use one of those Endpoints | Create an Action, Search or Universal module. Its Communication section calls a sibling Endpoint by static name with one `input` object. Bind compatible connections and define the scenario form, interface and samples separately. |
 
-Whether to author Endpoints is a **request-scope** decision. An Endpoint is optional because the request that asks for one says so, not because evidence happens to be absent. A task about modules, connections or RPCs does not become incomplete for lacking Endpoints, and a missing Endpoint is never a failure or a review finding on its own.
+[Make's Endpoint guide](https://developers.make.com/custom-apps-documentation/app-components/endpoints)
+documents the provider contract and inline calls. For hands-on examples, see
+[Building Modules on top of Endpoints](../../../references/sdk-endpoints.md#3a-building-modules-on-top-of-endpoints-endpoints-first-pattern)
+and the [ohmyho.st example](../../app-examples/ohmyhost/README.md).
 
-The nearest *public* concept for a free-form call is the **universal module**. **Documented requirement:** it must use a relative path so that a user cannot redirect tokens to another host. See [universal-modules-and-scopes](universal-modules-and-scopes.md).
+## Map the inputs
 
-## Design pattern when you want one
-
-1. Declare every input the Endpoint reads in the `inputParameters` **section**, and read each one in the request IML as `parameters.FIELD` (for example `{{parameters.recordId}}`). `inputParameters` names the definition section that declares inputs; it is not an expression root. The published SDK types establish only the section keys; the `parameters.FIELD` request namespace comes from this skill's [SDK Endpoints reference](../../../references/sdk-endpoints.md) and its maintainers' own check of the runtime namespace, so treat it as local evidence rather than a public-page statement. The checker's `CK-ENDPOINT-INPUT` rule inspects the request text for `parameters.*` reads of undeclared names and for the legacy `inputParameters.*` root.
-2. Keep the URL relative to Base, so the same credentials and the same host apply. A fixed `baseUrl` with a path is not reached around by a user-supplied suffix.
-3. Inherit Base headers (use the spread described in [headers-merge](headers-merge.md) if you add some).
-4. An Endpoint may overlap what a module already does; there is no rule against it. Overlap is a design choice (different callers, a wire-contract input shape), and the Endpoint need not mirror a module's form. Reuse Base so the credentials and host rules stay in one place.
+Declare each input by name in the Endpoint's `inputParameters` section. Its
+request IML reads `parameters.FIELD`. For example, a module can rename a
+user-facing field when it calls the Endpoint. This is a module Communication
+fragment for a hypothetical `getRecord` Endpoint.
 
 ```json
 {
-  "optional": true,
-  "endpoint": {
-    "inputParameters": [{ "name": "path", "type": "text", "label": "Path" }],
-    "api": { "url": "{{parameters.path}}", "method": "GET" }
-  }
+  "endpoint": "getRecord",
+  "input": { "recordId": "{{parameters.selectedRecord}}" },
+  "response": { "output": "{{body}}" }
 }
 ```
 
-The wrapper (`optional`, `endpoint`) belongs to this tree's synthetic fixtures. It is not a whole deployable Endpoint definition, and the example above only shows the declare-then-read relationship. Whether a free-form `path` input should exist at all is the arbitrary-call question the SDK reference treats separately.
-
-## Never required
-
-The rule here is deliberately one-directional. An Endpoint is optional by request scope. It is not a gate on approval unless the request explicitly requires endpoints (class (d) in [Approval gating](../../../references/review-and-qa.md#2a-approval-gating)), never something a review may demand because a provider has "more routes", and ordinary modules in module-only apps must never break if an optional Endpoint is absent (`CK-ENDPOINT-OPTIONAL` enforces that a standalone Endpoint fixture marks itself optional, and the catalog rejects a standalone recipe that depends on the Endpoint recipe). Where an app intentionally adopts an **Endpoints-first architecture**, modules delegate to sibling Endpoints via `"endpoint"` and `"input"` per [editor-schemas/api.json](../../../references/editor-schemas/api.json) and [SDK Endpoints](../../../references/sdk-endpoints.md#3a-building-modules-on-top-of-endpoints-endpoints-first-pattern).
-
-When a request does ask for Endpoint definitions, the design questions are the ones in the SDK reference: one useful provider operation per regular Endpoint, inputs that follow the provider's wire contract (not a module's form layout, mapping pills or UI defaults), outputs that keep continuation metadata, connection and scope attachment by definition name, annotations selected from actual effects, and a separate, explicitly marked arbitrary-call fallback. A module run is not proof that an Endpoint works; an Endpoint needs its own execution evidence.
-
-Likewise, a provider route that no reviewed page lists is **not proven nonexistent**, and its absence from a partial specification is an evidence gap, not a missing capability. If you cannot show a route, record it as unverified (see [compatibility-evidence](compatibility-evidence.md)). Do not invent a list endpoint or lookup to make an Endpoint or a selector possible.
+The module defines `selectedRecord` in its mappable fields. The Endpoint
+declares `recordId` and uses `{{parameters.recordId}}` in its request.
+A direct caller passes a literal object such as `{"recordId":"r-42"}`.
+Keep dropdowns, mapping expressions and other form behavior in the module.
+For searches, preserve the provider's page metadata in the Endpoint and drive
+pagination in the [module](../../../references/modules-and-pagination.md#endpoint-backed-modules-endpoints-first-pattern).
 
 ## Rationale
 
-A feature that many apps skip must not turn into a checklist item. Marking it optional protects reviewers from inventing "required Endpoint coverage" and protects authors from building catch-all routes with the security risks that come with free-form paths.
+Review requirements depend on the requested app design. A module that calls
+an Endpoint depends on that Endpoint. Check the target, inputs, outputs and
+visibility before changing it. An independent module-only app has no such
+dependency. The availability of additional provider routes does not establish
+a requirement to expose them all. See [Approval gating](../../../references/review-and-qa.md#2a-approval-gating).
 
 ## Pitfalls
 
-* A review comment "add Endpoints for all provider routes". There is no such requirement.
-* A free-form absolute URL in the Endpoint; this lets a user send the connection's token anywhere.
-* An Endpoint that reads an input it never declared; the user cannot fill it in.
-* Writing `{{inputParameters.name}}` in request IML. `inputParameters` is the declaring section; the request reads `parameters.name`.
-* Treating an unlisted provider route as proven absent or as proof an Endpoint is needed.
-* Making modules in a module-only app depend on an optional Endpoint that may be removed or absent (keep intentional Endpoints-first delegation explicit, as in the [ohmyho.st example](../../app-examples/ohmyhost/README.md)).
+* Assuming an Endpoint appears in the scenario builder automatically.
+* Combining HTTP directives with `endpoint` on the same step or calling
+  another Endpoint from inside an Endpoint.
+* Using `inputParameters.name` in request IML or reading an undeclared field.
+* Allowing a free-form absolute destination or passing caller-controlled
+  authentication headers to the provider. Keep authorization in Base and
+  restrict the generic call to the intended service. See
+  [universal modules and scopes](universal-modules-and-scopes.md).
+* Inferring a missing provider capability solely from an incomplete
+  specification. Record an [evidence gap](compatibility-evidence.md).
 
 ## Exceptions and applicability
 
-* Applies only to apps that choose to offer an Endpoint; nothing here applies to apps that do not.
-* If the SDK reference or the selected runner documents Endpoints differently from this guide, that documentation overrides this pattern.
-* The relative-path rule is a documented requirement for the universal module; applying it to an Endpoint's destination is a sound inference, but the exact Endpoint contract is in the SDK reference.
+* The requirement for `arbitraryCall` starts when an app defines Endpoints.
+  A separate **Make an API Call** module is a scenario design choice.
+* [Make's inline call rules](https://developers.make.com/custom-apps-documentation/app-components/endpoints#use-an-endpoint-from-a-module-or-rpc)
+  exclude triggers and webhooks. They allow RPCs. See the [RPC troubleshooting
+  guidance](../../../references/parameters-and-rpcs.md#dynamic-options-rpcs) for
+  the HTTP 424 observed during one EU1 test.
 
 ## Evidence and limits
 
-* Universal-module relative path: **documented requirement** (that module only).
-* Endpoint feature, sections and annotations: established by the published SDK types and the local SDK reference. Endpoint optionality and declared inputs in the fixture: **inferred implementation pattern**. The public guide pages' limited coverage of Endpoints is a documentation gap, not evidence against the feature.
-* The checker only reads declared fixture fields; it does not know whether any provider offers a route or whether an Endpoint executes.
+Make documents Endpoint validation and execution. This repository's synthetic
+fixture tests a narrower rule. `CK-ENDPOINT-OPTIONAL` keeps the standalone
+recipe optional for apps with ordinary modules. `CK-ENDPOINT-INPUT` checks
+that inputs read by request IML are declared and use the correct namespace.
+Neither check runs Make. Exercise the Endpoint directly and run the scenario
+module separately, then compare the expected bundle with the actual output.
 
 ## Fixtures
 
-Static, synthetic teaching fixtures; they say nothing about whether a real Endpoint executes.
+The `optional` and `endpoint` wrapper keys in these fixtures belong to the
+local checker. Upload the individual sections when authoring an app.
 
-* Correct: [correct.json](../recipes/optional-endpoint/correct.json): the synthetic wrapper marks the Endpoint optional, and every `parameters.*` name its request reads (a required path input plus an optional bound query input) is declared in `inputParameters`.
-* Incorrect, `CK-ENDPOINT-OPTIONAL`: [marked-required.json](../recipes/optional-endpoint/incorrect/marked-required.json). The fixture makes the Endpoint mandatory for the app. An Endpoint is never a required artifact; a module-only app is complete.
-* Incorrect, `CK-ENDPOINT-INPUT`: [undeclared-input.json](../recipes/optional-endpoint/incorrect/undeclared-input.json). The request reads `parameters.recordKey`, a name that `inputParameters` never declares, so a caller cannot supply it.
+* [Correct](../recipes/optional-endpoint/correct.json) declares `recordId`
+  and `expand` and reads both through `parameters`.
+* [Marked required](../recipes/optional-endpoint/incorrect/marked-required.json)
+  violates `CK-ENDPOINT-OPTIONAL` by requiring this recipe for module-only apps.
+* [Undeclared input](../recipes/optional-endpoint/incorrect/undeclared-input.json)
+  violates `CK-ENDPOINT-INPUT` by reading `parameters.recordKey` without a declaration.
 
 ## Sources
 
-* [SDK Endpoints reference of this skill](../../../references/sdk-endpoints.md): a local reference that routes to the published type contracts and to scoped runtime knowledge; it is not itself the primary source for the Endpoint definition contract.
-* https://developers.make.com/custom-apps-documentation (entry point; it does not give Endpoints page-level coverage)
-* https://developers.make.com/make-sdk/make-typescript-sdk (scope clarification only: this is the `@makehq/sdk` platform management client, also distributed for Deno as `jsr:@make/sdk`; the page is not a detailed Endpoint definition semantic contract)
-* https://developers.make.com/custom-apps-documentation/app-components/modules/universal-module
-* https://developers.make.com/custom-apps-documentation/app-components/base
-* https://developers.make.com/custom-apps-documentation/app-components/base/advanced-inheritance
-* https://developers.make.com/custom-apps-documentation/component-blocks/api/making-requests
+* [Make custom apps documentation](https://developers.make.com/custom-apps-documentation)
+* [Endpoints](https://developers.make.com/custom-apps-documentation/app-components/endpoints)
+* [Make TypeScript SDK](https://developers.make.com/make-sdk/make-typescript-sdk)
+* [SDK Endpoints reference of this skill](../../../references/sdk-endpoints.md)
+* [Module communication schema](../../../references/editor-schemas/api.json)

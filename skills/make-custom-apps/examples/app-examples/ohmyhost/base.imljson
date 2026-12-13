@@ -8,5 +8,7 @@
     "sanitize": [
       "request.headers.authorization"
     ]
-  }
+  },
+  "followRedirects": false,
+  "followAllRedirects": false
 }

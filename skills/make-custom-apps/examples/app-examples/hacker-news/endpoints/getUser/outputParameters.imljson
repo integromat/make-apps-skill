@@ -1,0 +1,20 @@
+[
+  {
+    "name": "username",
+    "type": "text",
+    "label": "Username",
+    "help": "Case-sensitive Hacker News username."
+  },
+  {
+    "name": "karma",
+    "type": "number",
+    "label": "Karma",
+    "help": "User karma at request time."
+  },
+  {
+    "name": "about",
+    "type": "text",
+    "label": "About",
+    "help": "Profile biography, which may contain untrusted HTML."
+  }
+]

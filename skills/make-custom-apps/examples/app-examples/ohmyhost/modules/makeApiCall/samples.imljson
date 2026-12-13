@@ -1,5 +1,10 @@
 {
   "statusCode": 200,
-  "headers": {},
-  "body": {}
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "items": [],
+    "next_cursor": null
+  }
 }
