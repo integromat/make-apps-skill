@@ -12,6 +12,18 @@ to assemble existing modules into a scenario and
 to run or debug it. The [Make Skills repository](https://github.com/integromat/make-skills#skills)
 also covers account discovery, scenario tool conventions, Endpoint execution and credential requests.
 
+## Generate and compare a local draft
+
+The optional [App Factory](skills/make-custom-apps/references/app-factory.md) starts from
+OpenAPI, Markdown with a specification, a versioned npm package or an n8n node. It generates
+editor sections, maps modules to Endpoints and compares both paths against synthetic HTTP
+exchanges. The report lists unsupported behavior and keeps deployment disabled. The factory
+ships inside `make-custom-apps` and needs no separate skill installation.
+
+Run `npm run test:factory` from this checkout to try the three worked examples in an isolated
+directory. It unpacks the skill ZIP, installs only the locked compiler dependencies into a scratch copy,
+checks generated module bindings and runs the editor validator. It uses no Make or provider credentials.
+
 ## From an Endpoint to a scenario module
 
 **[Build and test a scenario module from an SDK Endpoint](skills/make-custom-apps/references/endpoint-module-e2e.md)**.
@@ -59,6 +71,7 @@ npm run check
 npm test
 npm run test:sdk
 npm run test:e2e
+npm run test:factory
 npm run build
 npm run check-build
 ```

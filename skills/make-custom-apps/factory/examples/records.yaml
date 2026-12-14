@@ -1,0 +1,68 @@
+openapi: 3.1.0
+info: { title: Record Store, version: "1.0.0" }
+servers:
+  - url: https://records.example.test/v1
+security: [{ BearerAuth: [] }]
+components:
+  securitySchemes:
+    BearerAuth: { type: http, scheme: bearer }
+  schemas:
+    Account:
+      type: object
+      required: [id]
+      additionalProperties: false
+      properties:
+        id: { type: string, minLength: 1 }
+    Item:
+      type: object
+      required: [id, name, active, count]
+      additionalProperties: false
+      properties:
+        id: { type: string }
+        name: { type: string }
+        active: { type: boolean }
+        count: { type: integer, minimum: 0 }
+paths:
+  /account:
+    get:
+      operationId: getAccount
+      responses:
+        "200":
+          description: The authenticated test account
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Account' }
+  /items/{itemId}:
+    get:
+      operationId: getItem
+      parameters:
+        - { name: itemId, in: path, required: true, schema: { type: string } }
+        - { name: detail, in: query, schema: { type: boolean } }
+        - { name: X-Locale, in: header, schema: { type: string } }
+      responses:
+        "200":
+          description: One matching item
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Item' }
+  /items:
+    post:
+      operationId: createItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name, active, count]
+              properties:
+                name: { type: string }
+                active: { type: boolean }
+                count: { type: integer, minimum: 0 }
+      responses:
+        "201":
+          description: Created item
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Item' }

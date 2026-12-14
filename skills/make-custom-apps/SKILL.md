@@ -1,6 +1,6 @@
 ---
 name: make-custom-apps
-description: Builds, extends, reviews, and tests Make custom (SDK) apps from real API contracts. Covers SDK Endpoint definitions, building scenario modules on top of Endpoints, connections, RPCs, webhooks, app IML functions and API changes. For scenario creation or edits, use make-scenario-building. For running and debugging scenarios, use make-scenario-operations.
+description: Builds, extends, reviews, and tests Make custom (SDK) apps from real API contracts. Includes an optional App Factory for drafting and testing Endpoint-backed modules from OpenAPI, API documentation, npm packages and n8n nodes. Covers SDK Endpoint definitions, building scenario modules on top of Endpoints, connections, RPCs, webhooks, app IML functions and API changes. For scenario creation or edits, use make-scenario-building. For running and debugging scenarios, use make-scenario-operations.
 metadata:
   version: "0.3.0" # x-release-please-version
 ---
@@ -25,6 +25,14 @@ For a combined request, verify the app first. Pass the approved team, app versio
 module names, field mappings and expected bundles to the scenario task. Keep credentials
 in Make. Return here if the module's definition needs a fix. This skill is portable across
 models and editors. Installing it grants no access or permission to run, activate or publish.
+
+## Start from a package or API specification
+
+For a new integration from OpenAPI, API documentation, an n8n node or a JavaScript SDK,
+use the optional [App Factory](references/app-factory.md). It drafts local editor sections,
+compares requests and module outputs against independent fixtures and records unresolved
+operations. Review the report before continuing with the SDK workflow below. For an existing
+app, preserve its identifiers and inventory the deployed sections first.
 
 ## Build scenario modules on top of SDK Endpoints
 
@@ -169,6 +177,7 @@ apps/installers or current-provider behavior.
 
 | Trigger | Reference |
 | --- | --- |
+| Draft and compare an app from OpenAPI, documentation, npm or an n8n node | [App Factory](references/app-factory.md) |
 | Research, inventory, investigation | [Research](references/research-and-inventory.md) |
 | Conflicting/stale sources | [Source hierarchy](references/source-hierarchy.md) |
 | Base, auth/OAuth, scopes, validation/secrets | [Connections](references/base-and-connections.md) |

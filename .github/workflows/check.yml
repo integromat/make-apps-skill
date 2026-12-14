@@ -25,7 +25,10 @@ jobs:
       - run: npm test
       # Installs only the pinned, published SDK example dependencies from the lockfile; no Make or provider access.
       - run: npm run test:sdk
+      # Test the optional compiler from a temporary copy. No provider or Make requests.
+      - run: npm run test:factory
       - run: npm run build
+      - run: npm run check-build
       - uses: actions/upload-artifact@v4
         with:
           name: make-custom-apps-skill

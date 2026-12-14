@@ -1,0 +1,89 @@
+# Synthetic response projections. No real company or subscriber data is used.
+- operation: companyDetails
+  input: {companyId: TEST-100}
+  request:
+    method: GET
+    url: 'https://api.openregister.de/v1/company/TEST-100'
+    headers: {Authorization: 'Bearer TEST_KEY'}
+  response: {status: 200, body: {id: TEST-100}}
+  expect: {statusCode: 200, data: {id: TEST-100}}
+- operation: companyDetails
+  input: {companyId: TEST-100}
+  request:
+    method: GET
+    url: 'https://api.openregister.de/v1/company/TEST-100'
+    headers: {Authorization: 'Bearer TEST_KEY'}
+  response: {status: 401, body: {error: denied}}
+  expect: {error: true}
+- operation: companyFinancials
+  input: {companyId: TEST-100}
+  request:
+    method: GET
+    url: 'https://api.openregister.de/v1/company/TEST-100/financials'
+    headers: {Authorization: 'Bearer TEST_KEY'}
+  response: {status: 200, body: {reports: []}}
+  expect: {statusCode: 200, data: {reports: []}}
+- operation: companyFinancials
+  input: {companyId: TEST-100}
+  request:
+    method: GET
+    url: 'https://api.openregister.de/v1/company/TEST-100/financials'
+    headers: {Authorization: 'Bearer TEST_KEY'}
+  response: {status: 429, body: {error: quota}}
+  expect: {error: true}
+- operation: companyHoldings
+  input: {companyId: TEST-100}
+  request:
+    method: GET
+    url: 'https://api.openregister.de/v1/company/TEST-100/holdings'
+    headers: {Authorization: 'Bearer TEST_KEY'}
+  response: {status: 200, body: {holdings: []}}
+  expect: {statusCode: 200, data: {holdings: []}}
+  expectBundles: []
+- operation: companyHoldings
+  input: {companyId: TEST-100}
+  request:
+    method: GET
+    url: 'https://api.openregister.de/v1/company/TEST-100/holdings'
+    headers: {Authorization: 'Bearer TEST_KEY'}
+  response: {status: 403, body: {error: forbidden}}
+  expect: {error: true}
+- operation: companyOwners
+  input: {companyId: TEST-100}
+  request:
+    method: GET
+    url: 'https://api.openregister.de/v1/company/TEST-100/owners'
+    headers: {Authorization: 'Bearer TEST_KEY'}
+  response: {status: 200, body: {owners: [{id: TEST-1}]}}
+  expect: {statusCode: 200, data: {owners: [{id: TEST-1}]}}
+  expectBundles:
+    - {data: {id: TEST-1}}
+- operation: companyOwners
+  input: {companyId: TEST-100}
+  request:
+    method: GET
+    url: 'https://api.openregister.de/v1/company/TEST-100/owners'
+    headers: {Authorization: 'Bearer TEST_KEY'}
+  response: {status: 404, body: {error: missing}}
+  expect: {error: true}
+- operation: companySearch
+  input: {query: 'Test A & B'}
+  request:
+    method: GET
+    url: 'https://api.openregister.de/v1/autocomplete/company'
+    headers: {Authorization: 'Bearer TEST_KEY'}
+    query: {query: 'Test A & B'}
+  response: {status: 200, body: {results: [{id: TEST-1}, {id: TEST-2}]}}
+  expect: {statusCode: 200, data: {results: [{id: TEST-1}, {id: TEST-2}]}}
+  expectBundles:
+    - {data: {id: TEST-1}}
+    - {data: {id: TEST-2}}
+- operation: companySearch
+  input: {query: 'Test A & B'}
+  request:
+    method: GET
+    url: 'https://api.openregister.de/v1/autocomplete/company'
+    headers: {Authorization: 'Bearer TEST_KEY'}
+    query: {query: 'Test A & B'}
+  response: {status: 429, body: {error: quota}}
+  expect: {error: true}

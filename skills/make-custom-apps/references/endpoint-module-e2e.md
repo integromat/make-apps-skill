@@ -1,5 +1,8 @@
 # Build and test a scenario module from an SDK Endpoint
 
+Starting from npm or a provider specification? Use the [App Factory](app-factory.md) to draft
+and compare local sections first. Use this walkthrough to verify behavior in Make.
+
 Start with a user task. Someone building a scenario wants to look up a Hacker News story
 and choose whether to include replies. A direct API caller wants the complete item.
 One `getArticle` Endpoint serves both callers.

@@ -1,0 +1,15 @@
+{
+  "name": "openregister-preview",
+  "effects": {
+    "companyDetails": "read",
+    "companyFinancials": "read",
+    "companyOwners": "read",
+    "companyHoldings": "read",
+    "companySearch": "read"
+  },
+  "lists": {
+    "companyOwners": "owners",
+    "companyHoldings": "holdings",
+    "companySearch": "results"
+  }
+}

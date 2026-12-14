@@ -1,0 +1,8 @@
+{
+  "source": {"npm":"status-client"},
+  "fixtures":"status.traces.yaml",
+  "attempts": [
+    {"policy":"status.policy.json"},
+    {"policy":"status.policy.json","against":"status-contract.yaml"}
+  ]
+}

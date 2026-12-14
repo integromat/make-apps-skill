@@ -1,0 +1,5 @@
+{
+  "source":{"openapi":"records.yaml"},
+  "fixtures":"records.traces.yaml",
+  "attempts":[{},{"policy":"records.policy.json"}]
+}

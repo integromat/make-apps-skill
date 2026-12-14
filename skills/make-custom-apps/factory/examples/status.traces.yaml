@@ -1,0 +1,18 @@
+- operation: readStatus
+  request: {method: GET, url: 'https://status.example.test/v2/info'}
+  response: {status: 200, body: {service: Test, available: false}}
+  expect: {statusCode: 200, data: {service: Test, available: false}}
+- operation: readStatus
+  request: {method: GET, url: 'https://status.example.test/v2/info'}
+  response: {status: 503, body: {error: unavailable}}
+  expect: {error: true}
+- operation: arbitraryCall
+  input: {method: GET, url: /v2/info}
+  request: {method: GET, url: 'https://status.example.test/v2/info'}
+  response: {status: 200, body: {service: Test, available: false}}
+  expect: {statusCode: 200, headers: {}, body: {service: Test, available: false}}
+- operation: arbitraryCall
+  input: {method: GET, url: /v2/info}
+  request: {method: GET, url: 'https://status.example.test/v2/info'}
+  response: {status: 429, body: {error: too-many}}
+  expect: {error: true}

@@ -1,0 +1,29 @@
+# Only synthetic responses. Raw live data is never written here.
+- operation: getMaxItem
+  request: {method: GET, url: 'https://hacker-news.firebaseio.com/v0/maxitem.json'}
+  response: {status: 200, body: 50000}
+  expect: {statusCode: 200, data: 50000}
+- operation: getMaxItem
+  request: {method: GET, url: 'https://hacker-news.firebaseio.com/v0/maxitem.json'}
+  response: {status: 503, body: {error: busy}}
+  expect: {error: true}
+- operation: getStory
+  input: {itemId: 8863}
+  request: {method: GET, url: 'https://hacker-news.firebaseio.com/v0/item/8863.json'}
+  response: {status: 200, body: {id: 8863, type: story, kids: []}}
+  expect: {statusCode: 200, data: {id: 8863, type: story, kids: []}}
+- operation: getStory
+  input: {itemId: 8863}
+  request: {method: GET, url: 'https://hacker-news.firebaseio.com/v0/item/8863.json'}
+  response: {status: 503, body: {error: unavailable}}
+  expect: {error: true}
+- operation: arbitraryCall
+  input: {method: GET, url: /maxitem.json}
+  request: {method: GET, url: 'https://hacker-news.firebaseio.com/v0/maxitem.json'}
+  response: {status: 200, headers: {Content-Type: application/json}, body: 50000}
+  expect: {statusCode: 200, headers: {content-type: application/json}, body: 50000}
+- operation: arbitraryCall
+  input: {method: GET, url: /maxitem.json}
+  request: {method: GET, url: 'https://hacker-news.firebaseio.com/v0/maxitem.json'}
+  response: {status: 429, body: {error: quota}}
+  expect: {error: true}
