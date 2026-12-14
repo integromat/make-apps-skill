@@ -21,6 +21,32 @@ section fragments. Both require a managed provider connection for live tests.
    Keep credential IDs and secrets out of `input`, form fields, samples and query strings.
    A public provider operation can omit the connection entirely.
 
+## Choose a validation request
+
+Check which product and API generation issued the credential. Compare the documented
+origin, authorization scheme, required account identifiers and response envelope
+with the actual credential screen. A connector in a directory may target an earlier
+product. For example, [Toggl Track](https://engineering.toggl.com/docs/track/authentication/)
+documents token-based HTTP Basic authentication. [Toggl 2.0](https://docs.toggl.com/toggl-2-0-public-api)
+uses a Bearer token and its [project list](https://engineering.toggl.com/docs/focus/api/projects/)
+requires an organization and workspace in the path. Store fixed workspace identifiers
+in the connection, validate their format and apply the same boundary to generic calls.
+
+Prefer a bounded, authenticated read with a known test record. Check these cases before
+choosing a route for Connection Communication.
+
+- A public route can succeed without credentials. A successful response proves access
+  to that route. To demonstrate credential use, choose a protected resource or check
+  the dedicated token's last-use record on the provider side. If neither is available,
+  record authentication as unverified.
+- Inspect the documented response fields. Account and profile routes can return API
+  tokens or recovery data. Prefer a route that omits those fields entirely. Keep
+  credential-bearing routes out of generic calls, sanitize the provider response and
+  expose only the required fields. Log masking alone does not filter module output.
+- Check the effect of the request. Some services allow writes via GET. Restrict
+  the path and query in both the Endpoint schema and Communication, and verify that
+  a forbidden path fails before any provider request.
+
 ## Brave Search — verify a key, then delegate a search
 
 Brave [authenticates requests](https://api-dashboard.search.brave.com/documentation/guides/authentication)

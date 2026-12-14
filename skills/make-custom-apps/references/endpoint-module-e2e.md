@@ -150,6 +150,13 @@ If a confidential run exposes only status, report payload checks and parity as u
 Keep old results as historical evidence when the fixture, mapping or connection changes.
 Do not replay an uncertain or metered call to fill an evidence gap.
 
+For a repeatable release check, record a digest of the tested definitions, bindings
+and nonsecret fixture alongside the app identity and version. Keep the original
+attempt when correcting a connection or mapping. A setup failure means the Endpoint
+and module have no execution result yet. If a definition changes, count only the
+matching run toward current coverage. Track the named and generic pairs separately
+so a successful named operation cannot qualify an untested generic call for release.
+
 ### Distinguish test setup failures from app failures
 
 - **Direct call returns 403.** Check the zone, team, scopes and organization installation
@@ -161,7 +168,9 @@ Do not replay an uncertain or metered call to fill an evidence gap.
 - **A connection form displays a format hint.** Check the field against the
   configured pattern, then read the final credential-request state. A pending
   validation or a displayed pattern alone cannot prove rejection. Never print
-  submitted values to diagnose a form.
+  submitted values to diagnose a form. If sign-in works but the connection stays
+  pending, compare the token type and product version with the
+  [validation route](endpoint-connections.md#choose-a-validation-request).
 - **A file fixture works during connection setup but fails on the Endpoint.**
   Compare the encoded request shapes. Check that the input belongs only to the
   file body or the required multipart part. A generic field mapper must not copy
