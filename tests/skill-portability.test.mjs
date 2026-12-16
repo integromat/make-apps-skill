@@ -114,3 +114,18 @@ test('baseline references are linked from SKILL.md, every reference is reachable
   const indexTargets = links(index).map((link) => resolve(dirname(index), link.split('#', 1)[0]));
   assert.ok(indexTargets.includes(sweeps), 'Current-knowledge index does not route to review-sweeps.md');
 });
+
+test('the app skill routes scenario work to the official Make skills and keeps the fixture local', () => {
+  const upstream = 'https://github.com/integromat/make-skills/blob/main/skills/';
+  const entry = links(resolve(skill, 'SKILL.md'));
+  for (const name of ['make-scenario-building', 'make-scenario-operations', 'make-scenario-explore',
+    'make-scenario-reference', 'make-endpoints', 'make-credential-requests']) {
+    assert.ok(entry.includes(upstream + name + '/SKILL.md'), 'Missing task handoff to ' + name);
+  }
+  const guide = links(resolve(skill, 'references/endpoint-module-e2e.md'));
+  assert.ok(guide.includes(upstream + 'make-scenario-building/SKILL.md'));
+  assert.ok(guide.includes(upstream + 'make-scenario-operations/SKILL.md'));
+  const fixture = links(resolve(skill, 'examples/app-examples/hacker-news/README.md'));
+  assert.ok(fixture.includes(upstream + 'make-scenario-building/references/subscenarios.md'));
+  assert.ok(fixture.includes('verify.mjs'));
+});

@@ -1,0 +1,22 @@
+{
+  "endpoint": "executeSql",
+  "input": {
+    "projectId": "{{parameters.project_id}}",
+    "environment": "{{parameters.environment}}",
+    "mode": "{{parameters.mode}}",
+    "sql": "{{parameters.sql}}",
+    "params": "{{if(length(parameters.params_json) > 0, parseJSON(parameters.params_json), undefined)}}",
+    "transaction": "{{parameters.transaction}}",
+    "maxRows": "{{parameters.max_rows}}"
+  },
+  "response": {
+    "output": "{{body}}"
+  },
+  "log": {
+    "sanitize": [
+      "request.headers.authorization",
+      "request.body",
+      "response.body"
+    ]
+  }
+}

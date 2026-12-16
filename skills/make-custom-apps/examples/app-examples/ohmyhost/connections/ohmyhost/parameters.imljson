@@ -1,0 +1,9 @@
+[
+  {
+    "name": "apiKey",
+    "type": "password",
+    "label": "API key",
+    "help": "Create an API key at https://app.ohmyho.st/tokens for the intended workspace.",
+    "required": true
+  }
+]

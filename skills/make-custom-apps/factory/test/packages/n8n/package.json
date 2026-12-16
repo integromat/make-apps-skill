@@ -1,0 +1,10 @@
+{
+  "name": "n8n-nodes-ledger-fixture",
+  "version": "1.0.0",
+  "private": true,
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "nodes": ["Ledger.node.mjs"],
+    "credentials": ["LedgerApi.credentials.mjs"]
+  }
+}

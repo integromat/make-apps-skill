@@ -1,0 +1,13 @@
+{
+  "url": "/search",
+  "method": "GET",
+  "qs": {
+    "query": "{{ifempty(parameters.query, undefined)}}",
+    "tags": "{{ifempty(join(parameters.tags, ','), undefined)}}",
+    "page": "{{ifempty(parameters.page, 0)}}",
+    "hitsPerPage": "{{ifempty(parameters.hitsPerPage, 100)}}"
+  },
+  "response": {
+    "output": "{{body}}"
+  }
+}

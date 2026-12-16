@@ -1,0 +1,7 @@
+{
+  "url": "/users/{{parameters.username}}",
+  "method": "GET",
+  "response": {
+    "output": "{{body}}"
+  }
+}

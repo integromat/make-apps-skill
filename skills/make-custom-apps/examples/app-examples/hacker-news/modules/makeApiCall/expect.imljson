@@ -1,0 +1,70 @@
+[
+  {
+    "name": "url",
+    "label": "URL",
+    "type": "text",
+    "required": true,
+    "help": "Use /items/8863, /users/jl, /search or /search_by_date relative to the Algolia HN API.",
+    "validate": {
+      "pattern": "^/(?:search(?:_by_date)?|items/[1-9][0-9]*|users/[A-Za-z0-9_-]+)$"
+    }
+  },
+  {
+    "name": "method",
+    "label": "Method",
+    "type": "select",
+    "required": true,
+    "default": "GET",
+    "help": "The Hacker News API example accepts GET only.",
+    "options": [
+      {
+        "label": "GET",
+        "value": "GET"
+      }
+    ]
+  },
+  {
+    "name": "headers",
+    "label": "Headers",
+    "type": "array",
+    "help": "Optional accept-language header, for example en.",
+    "spec": [
+      {
+        "name": "key",
+        "label": "Key",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "value",
+        "label": "Value",
+        "type": "text"
+      }
+    ]
+  },
+  {
+    "name": "qs",
+    "label": "Query string",
+    "type": "array",
+    "help": "Optional query, tags, page, hitsPerPage and numericFilters fields for searches.",
+    "spec": [
+      {
+        "name": "key",
+        "label": "Key",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "value",
+        "label": "Value",
+        "type": "text"
+      }
+    ]
+  },
+  {
+    "name": "body",
+    "label": "Body",
+    "type": "any",
+    "help": "Unused for GET. Leave this field empty."
+  }
+]

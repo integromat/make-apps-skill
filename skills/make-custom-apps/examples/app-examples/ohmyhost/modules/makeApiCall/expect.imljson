@@ -1,0 +1,124 @@
+[
+  {
+    "name": "url",
+    "type": "text",
+    "label": "URL",
+    "required": true,
+    "validate": {
+      "pattern": "^/v1/[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*$"
+    },
+    "help": "Enter a relative path under https://app.ohmyho.st, such as /v1/projects. Supply query parameters separately."
+  },
+  {
+    "name": "method",
+    "type": "select",
+    "label": "Method",
+    "required": true,
+    "default": "GET",
+    "options": [
+      {
+        "label": "GET",
+        "value": "GET"
+      },
+      {
+        "label": "POST",
+        "value": "POST"
+      },
+      {
+        "label": "PUT",
+        "value": "PUT"
+      },
+      {
+        "label": "DELETE",
+        "value": "DELETE"
+      }
+    ],
+    "help": "Choose the HTTP method documented for the operation."
+  },
+  {
+    "name": "headers",
+    "type": "array",
+    "label": "Headers",
+    "required": false,
+    "spec": {
+      "type": "collection",
+      "spec": [
+        {
+          "name": "key",
+          "type": "select",
+          "label": "Key",
+          "required": true,
+          "options": [
+            {
+              "value": "idempotency-key",
+              "label": "idempotency-key"
+            },
+            {
+              "value": "if-match",
+              "label": "if-match"
+            }
+          ]
+        },
+        {
+          "name": "value",
+          "type": "text",
+          "label": "Value",
+          "required": true,
+          "validate": {
+            "pattern": "^[^\\x00-\\x1F\\x7F]+$"
+          }
+        }
+      ]
+    },
+    "help": "Use lowercase idempotency-key or if-match only. The connection supplies authorization."
+  },
+  {
+    "name": "qs",
+    "type": "array",
+    "label": "Query string",
+    "required": false,
+    "spec": {
+      "type": "collection",
+      "spec": [
+        {
+          "name": "key",
+          "type": "select",
+          "label": "Key",
+          "required": true,
+          "options": [
+            {
+              "value": "limit",
+              "label": "limit"
+            },
+            {
+              "value": "cursor",
+              "label": "cursor"
+            },
+            {
+              "value": "search",
+              "label": "search"
+            },
+            {
+              "value": "environment",
+              "label": "environment"
+            }
+          ]
+        },
+        {
+          "name": "value",
+          "type": "text",
+          "label": "Value",
+          "required": true
+        }
+      ]
+    },
+    "help": "Use limit, cursor, search or environment where supported by the selected route."
+  },
+  {
+    "name": "body",
+    "type": "any",
+    "label": "Body",
+    "required": false,
+    "help": "Map a JSON value directly. GET ignores the body."
+  }
+]

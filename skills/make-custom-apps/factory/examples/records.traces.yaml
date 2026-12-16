@@ -1,0 +1,70 @@
+# Independent examples. Each rejection repeats the request so auth is compared too.
+- operation: $connection
+  request: {method: GET, url: 'https://records.example.test/v1/account', headers: {Authorization: 'Bearer TEST_KEY'}}
+  response: {status: 200, body: {id: demo}}
+  expect: {authorized: true}
+- operation: $connection
+  request: {method: GET, url: 'https://records.example.test/v1/account', headers: {Authorization: 'Bearer TEST_KEY'}}
+  response: {status: 401, body: {error: denied}}
+  expect: {error: true}
+- operation: getAccount
+  request: {method: GET, url: 'https://records.example.test/v1/account', headers: {Authorization: 'Bearer TEST_KEY'}}
+  response: {status: 200, body: {id: demo}}
+  expect: {statusCode: 200, data: {id: demo}}
+- operation: getAccount
+  request: {method: GET, url: 'https://records.example.test/v1/account', headers: {Authorization: 'Bearer TEST_KEY'}}
+  response: {status: 403, body: {error: forbidden}}
+  expect: {error: true}
+- operation: getItem
+  input: {itemId: 'a b&c', detail: false, X_Locale: de}
+  request:
+    method: GET
+    url: 'https://records.example.test/v1/items/a%20b%26c'
+    query: {detail: 'false'}
+    headers: {Authorization: 'Bearer TEST_KEY', X-Locale: de}
+  response: {status: 200, raw: '{"id":"a b&c","name":"Hello","count":0,"active":false}'}
+  expect: {statusCode: 200, data: {id: 'a b&c', name: Hello, count: 0, active: false}}
+- operation: getItem
+  input: {itemId: abc}
+  request: {method: GET, url: 'https://records.example.test/v1/items/abc', headers: {Authorization: 'Bearer TEST_KEY'}}
+  response: {status: 200, body: {id: abc, name: '', active: true, count: 1}}
+  expect: {statusCode: 200, data: {id: abc, name: '', active: true, count: 1}}
+- operation: getItem
+  input: {itemId: gone}
+  request: {method: GET, url: 'https://records.example.test/v1/items/gone', headers: {Authorization: 'Bearer TEST_KEY'}}
+  response: {status: 404, body: {error: missing}}
+  expect: {error: true}
+- operation: createItem
+  input: {name: Example, active: false, count: 0}
+  request:
+    method: POST
+    url: 'https://records.example.test/v1/items'
+    headers: {Authorization: 'Bearer TEST_KEY', Content-Type: application/json}
+    body: {name: Example, active: false, count: 0}
+  response: {status: 201, body: {id: abc, name: Example, active: false, count: 0}}
+  expect: {statusCode: 201, data: {id: abc, name: Example, active: false, count: 0}}
+- operation: createItem
+  input: {name: Example, active: false, count: 0}
+  request:
+    method: POST
+    url: 'https://records.example.test/v1/items'
+    headers: {Authorization: 'Bearer TEST_KEY', Content-Type: application/json}
+    body: {name: Example, active: false, count: 0}
+  response: {status: 200, body: {success: false, error: duplicate}}
+  expect: {error: true}
+- operation: arbitraryCall
+  input: {method: GET, url: /account}
+  request: {method: GET, url: 'https://records.example.test/v1/account', headers: {Authorization: 'Bearer TEST_KEY'}}
+  response:
+    status: 200
+    headers: {Content-Type: application/json, Retry-After: '5', Set-Cookie: omitted}
+    body: {id: demo}
+  expect:
+    statusCode: 200
+    headers: {content-type: application/json, retry-after: '5'}
+    body: {id: demo}
+- operation: arbitraryCall
+  input: {method: GET, url: /account}
+  request: {method: GET, url: 'https://records.example.test/v1/account', headers: {Authorization: 'Bearer TEST_KEY'}}
+  response: {status: 429, body: {error: exhausted}}
+  expect: {error: true}

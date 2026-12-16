@@ -1,0 +1,18 @@
+{
+  "endpoint": "listProjects",
+  "input": {
+    "limit": 50
+  },
+  "response": {
+    "iterate": "{{body.items}}",
+    "output": "{{item}}",
+    "limit": "{{parameters.limit}}"
+  },
+  "pagination": {
+    "mergeWithParent": true,
+    "input": {
+      "cursor": "{{body.next_cursor}}"
+    },
+    "condition": "{{!!body.next_cursor}}"
+  }
+}

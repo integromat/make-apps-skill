@@ -1,0 +1,11 @@
+{
+  "name": "records",
+  "effects": {"getAccount":"read","getItem":"read","createItem":"create"},
+  "probe": {"operation":"getAccount","field":"id"},
+  "generic": ["getAccount"],
+  "samples": {
+    "getAccount": {"id":"acct-example"},
+    "getItem": {"id":"abc","name":"Example","active":false,"count":0},
+    "createItem": {"id":"abc","name":"Example","active":false,"count":0}
+  }
+}

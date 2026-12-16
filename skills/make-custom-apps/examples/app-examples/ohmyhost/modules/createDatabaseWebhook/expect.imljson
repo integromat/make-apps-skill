@@ -1,0 +1,64 @@
+[
+  {
+    "name": "project_id",
+    "type": "select",
+    "label": "Project",
+    "required": true,
+    "options": "rpc://listProjects",
+    "mode": "edit",
+    "help": "Select a project or map its ID."
+  },
+  {
+    "name": "environment",
+    "type": "select",
+    "label": "Environment",
+    "required": true,
+    "options": [
+      {
+        "label": "Dev",
+        "value": "dev"
+      },
+      {
+        "label": "Prod",
+        "value": "prod"
+      }
+    ],
+    "help": "Target Dev or Prod database environment."
+  },
+  {
+    "name": "url",
+    "type": "url",
+    "label": "HTTPS receiver URL",
+    "required": true,
+    "validate": {
+      "pattern": "^https://"
+    }
+  },
+  {
+    "name": "event_types",
+    "type": "array",
+    "label": "Event types",
+    "required": true,
+    "spec": {
+      "type": "select",
+      "label": "Event type",
+      "options": "rpc://listWebhookEventTypes",
+      "mode": "edit"
+    },
+    "validate": {
+      "minItems": 1,
+      "maxItems": 16
+    },
+    "help": "Choose lifecycle events, data.* or watched table events (data.<table>)."
+  },
+  {
+    "name": "idempotency_key",
+    "type": "text",
+    "label": "Idempotency key",
+    "required": true,
+    "validate": {
+      "min": 1,
+      "max": 128
+    }
+  }
+]

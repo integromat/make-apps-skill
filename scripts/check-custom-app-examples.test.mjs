@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { checkEndpointModule } from './check-custom-app-examples.mjs';
 
 const checker = fileURLToPath(new URL('./check-custom-app-examples.mjs', import.meta.url));
 const examples = fileURLToPath(new URL('../skills/make-custom-apps/examples/', import.meta.url));
@@ -207,3 +208,83 @@ for (const [label, file, mutate, message] of [
     assert.match(result.stderr, message);
   }));
 }
+
+const contracts = new Map([
+  ['listProjects', [{ name: 'limit' }, { name: 'cursor' }]],
+  ['listFiles', [{ name: 'projectId', required: true }, { name: 'cursor' }]],
+  ['fetchPage', [{ name: 'cursor', required: true }]],
+]);
+
+test('validates a delegated module with optional inputs, object targets and both pagination modes', () => {
+  const request = {
+    endpoint: { name: 'listFiles', connection: '{{parameters.account}}' },
+    input: { projectId: '{{parameters.id}}' },
+    pagination: { input: { cursor: '{{body.next_cursor}}' } },
+  };
+  checkEndpointModule(request, contracts, 'example');
+  checkEndpointModule({ endpoint: 'listProjects' }, contracts, 'optional inputs');
+  checkEndpointModule([
+    { endpoint: 'listProjects', input: { limit: 0 } },
+    { ...request, pagination: {
+      ...request.pagination, endpoint: { name: 'fetchPage' }, mergeWithParent: false,
+    } },
+  ], contracts, 'compound');
+});
+
+for (const [failure, step, expected] of [
+  ['an unknown input', { endpoint: 'listProjects', input: { limti: 10 } }, /Unknown input limti.*listProjects/],
+  ['a missing required input in a later step', { endpoint: 'listFiles' }, /step 2.*Missing required input projectId.*listFiles/],
+  ['a dynamic target', { endpoint: '{{parameters.route}}' }, /Unknown Endpoint/],
+  ['an empty target object', { endpoint: {} }, /Unknown Endpoint/],
+  ['an array instead of an input map', { endpoint: 'listProjects', input: [] }, /input must be an object/],
+  ['null input', { endpoint: 'listProjects', input: null }, /input must be an object/],
+  ['a misspelled cursor', { endpoint: 'listProjects', pagination: { input: { curser: 'x' } } }, /pagination.*Unknown input curser/],
+  ['an unknown pagination target', { endpoint: 'listProjects', pagination: { endpoint: 'missing' } }, /pagination.*Unknown Endpoint/],
+  ['an invalid pagination override', { endpoint: 'listProjects', pagination: { endpoint: { name: 'listProjects', connection: 'bad' } } }, /pagination.*connection/],
+  ['a missing page input after replacement', { endpoint: 'listFiles', input: { projectId: 'p' }, pagination: { mergeWithParent: false, input: { cursor: 'x' } } }, /pagination.*Missing required input projectId/],
+  ['an inherited input unsupported by the next Endpoint', { endpoint: 'listFiles', input: { projectId: 'p' }, pagination: { endpoint: 'fetchPage', input: { cursor: 'x' } } }, /pagination.*Unknown input projectId/],
+  ['a list of pagination inputs', { endpoint: 'listProjects', pagination: { input: [] } }, /pagination: input must be an object/],
+  ['a dynamic condition object', { endpoint: 'listProjects', pagination: { condition: {} } }, /pagination: invalid condition/],
+  ['HTTP pagination fields', { endpoint: 'listProjects', pagination: { qs: {} } }, /pagination.*qs/],
+  ['a non-boolean merge flag', { endpoint: 'listProjects', pagination: { mergeWithParent: 'false' } }, /mergeWithParent/],
+  ['using the schema name as a directive', { endpoint: 'listProjects', endpointPagination: {} }, /endpointPagination/],
+  ['trigger delegation', { endpoint: 'listProjects', response: { trigger: {} } }, /trigger/],
+]) {
+  test(`rejects ${failure}`, () => {
+    assert.throws(() => checkEndpointModule([{ endpoint: 'listProjects' }, step], contracts, 'example'), expected);
+  });
+}
+
+test('forbids every HTTP-only directive from the pinned schema on a delegated step', () => {
+  const { definitions } = JSON.parse(readFileSync(join(references, 'editor-schemas/api.json'), 'utf8'));
+  const rule = definitions.request.allOf.find((item) => item.if?.required?.includes('endpoint'));
+  const blocked = Object.keys(rule.then.properties).filter((key) => rule.then.properties[key] === false);
+  assert.ok(blocked.includes('url'));
+  for (const directive of [...blocked, 'agency']) {
+    assert.throws(() => checkEndpointModule({ endpoint: 'listProjects', [directive]: false }, contracts, 'example'),
+      new RegExp(`HTTP directive ${directive}`));
+  }
+});
+
+test('rejects broken Endpoint declarations and mappings in the shipped app', () => withCopy((root) => {
+  const path = 'app-examples/ohmyhost/';
+  for (const [file, mutate, message] of [
+    ['endpoints/listProjects/inputParameters.imljson', (inputs) => inputs.push({ ...inputs[0] }), /Duplicate input limit/],
+    ['endpoints/listProjects/api.imljson', (api) => { api.endpoint = 'getSqlExport'; }, /Endpoint.*cannot delegate/],
+    ['endpoints/listProjects/api.imljson', (api) => { api.pagination = {}; }, /Endpoint.*cannot delegate/],
+    ['endpoints/arbitraryCall/inputParameters.imljson', (fields) => {
+      fields.find((f) => f.name === 'body').type = 'json';
+    }, /arbitraryCall.body must use type/],
+    ['endpoints/arbitraryCall/outputParameters.imljson', (fields) => {
+      fields.find((f) => f.name === 'statusCode').help = ' ';
+    }, /arbitraryCall.statusCode needs help/],
+    ['modules/getSqlExport/api.imljson', (api) => { delete api[1].input.exportId; }, /step 2.*Missing required input exportId/],
+  ]) {
+    const source = readFileSync(join(root, path, file));
+    changeJson(root, path + file, mutate);
+    const result = run(root);
+    assert.equal(result.status, 1, result.stdout);
+    assert.match(result.stderr, message);
+    writeFileSync(join(root, path, file), source);
+  }
+}));

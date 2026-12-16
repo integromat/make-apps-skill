@@ -1,0 +1,33 @@
+[
+  {
+    "name": "id",
+    "type": "text",
+    "label": "Webhook ID"
+  },
+  {
+    "name": "environment",
+    "type": "text",
+    "label": "Environment"
+  },
+  {
+    "name": "event_types",
+    "type": "array",
+    "label": "Event types",
+    "spec": {
+      "type": "text"
+    }
+  },
+  {
+    "name": "header_names",
+    "type": "array",
+    "label": "Header names",
+    "spec": {
+      "type": "text"
+    }
+  },
+  {
+    "name": "created_at",
+    "type": "date",
+    "label": "Created at"
+  }
+]

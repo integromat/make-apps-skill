@@ -1,0 +1,28 @@
+{
+  "url": "/v1/projects/{{encodeURL(parameters.projectId)}}/database/sql",
+  "method": "POST",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "environment": "{{parameters.environment}}",
+    "mode": "{{ifempty(parameters.mode, 'read')}}",
+    "sql": "{{parameters.sql}}",
+    "params": "{{ifempty(parameters.params, undefined)}}",
+    "transaction": "{{if(parameters.transaction === false, false, true)}}",
+    "max_rows": "{{ifempty(parameters.maxRows, 200)}}"
+  },
+  "response": {
+    "output": "{{body}}",
+    "error": {
+      "message": "[{{statusCode}}] SQL request failed. Check the project, permissions and statement."
+    }
+  },
+  "log": {
+    "sanitize": [
+      "request.headers.authorization",
+      "request.body",
+      "response.body"
+    ]
+  }
+}

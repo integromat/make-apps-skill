@@ -3,6 +3,8 @@
 Load this reference when choosing module behavior, mapping a response to bundles,
 or implementing list/search pagination. Use [webhooks-and-polling.md](webhooks-and-polling.md)
 for trigger state and [parameters-and-rpcs.md](parameters-and-rpcs.md) for field schemas.
+To build a scenario module that calls an existing SDK Endpoint, follow the
+[end-to-end walkthrough](endpoint-module-e2e.md).
 
 ## Choose behavior before generating files
 
@@ -66,6 +68,9 @@ Approval impact follows [Approval gating](review-and-qa.md#2a-approval-gating): 
 
 Source: [Pagination specification and limits](https://developers.make.com/custom-apps-documentation/component-blocks/api/pagination.md).
 
+The next two sections show pagination for modules that send HTTP requests directly.
+For a module that calls an SDK Endpoint, use [pagination inputs](#endpoint-backed-modules-endpoints-first-pattern).
+
 ## Page-number pagination
 
 **`pagination.page` starts at 1 and advances automatically. After the first request,
@@ -106,7 +111,7 @@ Source: [Total pages and indexing](https://developers.make.com/custom-apps-docum
 | Boolean has-more flag | Use the flag as the stop condition and advance the provider's cursor or page separately. |
 | Page-only API | Verify that exhaustion returns an empty array rather than repeating the last page forever. |
 
-For a fixture page size of 100, the offset override is:
+The following fragment computes an offset for pages of 100 records.
 
 ```json
 {"pagination": {"qs": {"offset": "{{(pagination.page - 1) * 100}}"}}}
@@ -125,9 +130,11 @@ Source: [Pagination patterns and merging](https://developers.make.com/custom-app
 
 ## Universal and multi-request boundaries
 
-A universal module is a deliberate coverage fallback, not proof of endpoint-specific
-product completeness. Choose its scope rather than treating a local generator's
-mandatory-universal convention as a platform law.
+A module-only app can be complete without SDK Endpoints. Once the app defines
+Endpoints, Make requires the [`arbitraryCall` Endpoint](https://developers.make.com/custom-apps-documentation/app-components/endpoints#arbitrary-call-endpoint).
+Create a separate **Make an API Call** module if scenario users need this capability.
+Map its relative `url`, `method`, `headers`, `qs` and `body` under `input`.
+Keep named operations available for users who need a guided form.
 
 Define allowed hosts, version handling, relative-path help, methods, query fields,
 and raw-body encoding. Preserve connection authorization when merging custom headers.
@@ -137,6 +144,63 @@ The documented REST universal output intentionally wraps `body`, `headers`, and
 For read-before-write updates or asynchronous jobs, use the actual multi-request
 contract in [requests-and-responses.md](requests-and-responses.md). A request chain,
 pagination, and repeat polling solve different problems and are not interchangeable.
+
+## Endpoint-backed modules (Endpoints-first pattern)
+
+Create the scenario module separately. An Action, Search or Universal module can
+call an Endpoint in the same app. Several modules may share one Endpoint. Bind a
+compatible connection where needed and define the module's `expect`, `interface`
+and `samples` for the scenario user. The Endpoint owns the provider request.
+
+The [`listProjects` Search module](../examples/app-examples/ohmyhost/modules/listProjects/api.imljson)
+uses this pattern in its Communication section.
+
+```json
+{
+  "endpoint": "listProjects",
+  "input": { "limit": 50 },
+  "response": {
+    "iterate": "{{body.items}}",
+    "output": "{{item}}",
+    "limit": "{{parameters.limit}}"
+  },
+  "pagination": {
+    "mergeWithParent": true,
+    "input": { "cursor": "{{body.next_cursor}}" },
+    "condition": "{{!!body.next_cursor}}"
+  }
+}
+```
+
+The [Endpoint](../examples/app-examples/ohmyhost/endpoints/listProjects/api.imljson)
+returns one page. If the scenario requests 60 projects and the first page contains
+50 with a next cursor, the module requests another page and emits at most 10 more
+bundles. The caller evaluates the IML in `input` before Endpoint validation.
+
+- Use the literal name of the sibling Endpoint and pass one input object. Omit
+  HTTP directives such as `url`, `method`, `headers`, `qs` and `body` from the
+  delegating step. The [editor schema](editor-schemas/api.json) calls the
+  pagination schema `endpointPagination`. The JSON key is `pagination`.
+- By default `mergeWithParent` is true, so the cursor joins the original
+  `limit: 50` input. With `mergeWithParent: false`, supply all required
+  inputs for the next call. Use `pagination.endpoint` only if a separate
+  Endpoint handles continuation. Check the combined inputs against its schema.
+- The inline result arrives in `body` with a synthetic `statusCode` of 200.
+  For `arbitraryCall`, read the provider status from `body.statusCode`.
+  By default a top-level single-item array becomes the item and an empty array
+  becomes `{}`. Use `response.unwrap: false` to preserve the array or
+  `response.iterate` to emit bundles. Test zero, one and several items.
+- A compound Action can use an array of steps with `response.temp` and
+  `condition`. Count all steps and page requests against Make's limit of
+  100 inline Endpoint calls per execution. Bound traversal and check for a
+  repeated cursor before relying on a long export.
+- [RPCs](parameters-and-rpcs.md#dynamic-options-rpcs) also support delegation
+  according to the documentation. Triggers and webhooks cannot use the
+  directive. An Endpoint cannot call another Endpoint.
+
+See [Make's inline call rules](https://developers.make.com/custom-apps-documentation/app-components/endpoints#use-an-endpoint-from-a-module-or-rpc),
+[Building Modules on top of Endpoints](sdk-endpoints.md#3a-building-modules-on-top-of-endpoints-endpoints-first-pattern)
+and the [ohmyho.st example](../examples/app-examples/ohmyhost/README.md).
 
 Sources: [REST universal module](https://developers.make.com/custom-apps-documentation/app-components/modules/universal-module/rest.md),
 [Multiple requests](https://developers.make.com/custom-apps-documentation/component-blocks/api/multiple-requests.md).

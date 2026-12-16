@@ -1,0 +1,38 @@
+{
+  "url": "{{parameters.url}}",
+  "method": "{{parameters.method}}",
+  "condition": "{{substring(parameters.url, 0, 4) === '/v1/' && length(parameters.url) > 4 && length(parameters.url) <= 1024 && !contains(parameters.url, '//') && !contains(parameters.url, '.') && !contains(parameters.url, ':') && !contains(parameters.url, '%') && !contains(parameters.url, '#') && !contains(parameters.url, '?') && !contains(encodeURL(parameters.url), '%5C') && !contains(encodeURL(parameters.url), '%00') && !contains(encodeURL(parameters.url), '%0D') && !contains(encodeURL(parameters.url), '%0A') && !contains(encodeURL(parameters.url), '%09') && !contains(encodeURL(parameters.url), '%20') && (parameters.method === 'GET' || parameters.method === 'POST' || parameters.method === 'PUT' || parameters.method === 'DELETE') && (!parameters.headers || length(keys(omit(parameters.headers, 'idempotency-key', 'if-match'))) === 0) && (!parameters.qs || length(keys(omit(parameters.qs, 'limit', 'cursor', 'search', 'environment'))) === 0) && (!parameters.headers || !get(parameters.headers, 'idempotency-key') || (!contains(encodeURL(get(parameters.headers, 'idempotency-key')), '%0D') && !contains(encodeURL(get(parameters.headers, 'idempotency-key')), '%0A') && !contains(encodeURL(get(parameters.headers, 'idempotency-key')), '%00'))) && (!parameters.headers || !get(parameters.headers, 'if-match') || (!contains(encodeURL(get(parameters.headers, 'if-match')), '%0D') && !contains(encodeURL(get(parameters.headers, 'if-match')), '%0A') && !contains(encodeURL(get(parameters.headers, 'if-match')), '%00')))}}",
+  "followRedirects": false,
+  "followAllRedirects": false,
+  "headers": {
+    "{{...}}": "{{pick(parameters.headers, 'idempotency-key', 'if-match')}}"
+  },
+  "qs": {
+    "{{...}}": "{{pick(parameters.qs, 'limit', 'cursor', 'search', 'environment')}}"
+  },
+  "type": "json",
+  "body": "{{if(parameters.method === 'GET', undefined, parameters.body)}}",
+  "log": {
+    "sanitize": [
+      "request.url",
+      "request.headers",
+      "request.qs",
+      "request.body",
+      "response.headers",
+      "response.body"
+    ]
+  },
+  "response": {
+    "output": {
+      "statusCode": "{{statusCode}}",
+      "headers": {
+        "content-type": "{{headers.`content-type`}}",
+        "retry-after": "{{headers.`retry-after`}}"
+      },
+      "body": "{{body}}"
+    },
+    "error": {
+      "message": "[{{statusCode}}] ohmyho.st could not complete the request."
+    }
+  }
+}

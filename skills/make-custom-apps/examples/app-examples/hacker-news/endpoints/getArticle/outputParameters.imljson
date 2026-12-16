@@ -1,0 +1,172 @@
+[
+  {
+    "name": "id",
+    "type": "number",
+    "label": "Item ID",
+    "help": "Numeric Hacker News item ID."
+  },
+  {
+    "name": "type",
+    "type": "text",
+    "label": "Item type",
+    "help": "Item kind, such as story or comment."
+  },
+  {
+    "name": "title",
+    "type": "text",
+    "label": "Title",
+    "help": "Story title when available."
+  },
+  {
+    "name": "url",
+    "type": "text",
+    "label": "URL",
+    "help": "Original article URL when present."
+  },
+  {
+    "name": "author",
+    "type": "text",
+    "label": "Author",
+    "help": "Case-sensitive Hacker News username of the author."
+  },
+  {
+    "name": "text",
+    "type": "text",
+    "label": "Text",
+    "help": "Item text, which may contain untrusted HTML."
+  },
+  {
+    "name": "points",
+    "type": "number",
+    "label": "Points",
+    "help": "Current score, if available."
+  },
+  {
+    "name": "story_id",
+    "type": "number",
+    "label": "Story ID",
+    "help": "ID of the associated story."
+  },
+  {
+    "name": "parent_id",
+    "type": "number",
+    "label": "Parent ID",
+    "help": "ID of the parent item for a reply."
+  },
+  {
+    "name": "created_at",
+    "type": "date",
+    "label": "Created at",
+    "help": "Creation timestamp in UTC."
+  },
+  {
+    "name": "created_at_i",
+    "type": "number",
+    "label": "Created at (Unix seconds)",
+    "help": "Unix creation time in seconds."
+  },
+  {
+    "name": "options",
+    "type": "array",
+    "label": "Poll option IDs",
+    "spec": {
+      "type": "number"
+    },
+    "help": "IDs of poll options."
+  },
+  {
+    "name": "children",
+    "type": "array",
+    "label": "Comments",
+    "spec": {
+      "type": "collection",
+      "spec": [
+        {
+          "name": "id",
+          "type": "number",
+          "label": "Item ID",
+          "help": "Numeric Hacker News item ID."
+        },
+        {
+          "name": "type",
+          "type": "text",
+          "label": "Item type",
+          "help": "Item kind, such as story or comment."
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "label": "Title",
+          "help": "Story title when available."
+        },
+        {
+          "name": "url",
+          "type": "text",
+          "label": "URL",
+          "help": "Original article URL when present."
+        },
+        {
+          "name": "author",
+          "type": "text",
+          "label": "Author",
+          "help": "Case-sensitive Hacker News username of the author."
+        },
+        {
+          "name": "text",
+          "type": "text",
+          "label": "Text",
+          "help": "Item text, which may contain untrusted HTML."
+        },
+        {
+          "name": "points",
+          "type": "number",
+          "label": "Points",
+          "help": "Current score, if available."
+        },
+        {
+          "name": "story_id",
+          "type": "number",
+          "label": "Story ID",
+          "help": "ID of the associated story."
+        },
+        {
+          "name": "parent_id",
+          "type": "number",
+          "label": "Parent ID",
+          "help": "ID of the parent item for a reply."
+        },
+        {
+          "name": "created_at",
+          "type": "date",
+          "label": "Created at",
+          "help": "Creation timestamp in UTC."
+        },
+        {
+          "name": "created_at_i",
+          "type": "number",
+          "label": "Created at (Unix seconds)",
+          "help": "Unix creation time in seconds."
+        },
+        {
+          "name": "options",
+          "type": "array",
+          "label": "Poll option IDs",
+          "spec": {
+            "type": "number"
+          },
+          "help": "IDs of poll options."
+        },
+        {
+          "name": "children",
+          "type": "array",
+          "label": "Replies",
+          "spec": {
+            "type": "collection"
+          },
+          "help": "Child items or references in the order returned by the service."
+        }
+      ]
+    },
+    "help": "Child items or references in the order returned by the service."
+  }
+]

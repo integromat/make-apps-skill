@@ -1,0 +1,21 @@
+{
+  "endpoint": "arbitraryCall",
+  "input": {
+    "url": "{{parameters.url}}",
+    "method": "{{parameters.method}}",
+    "headers": "{{if(length(parameters.headers) > 0, toCollection(parameters.headers, 'key', 'value'), undefined)}}",
+    "qs": "{{if(length(parameters.qs) > 0, toCollection(parameters.qs, 'key', 'value'), undefined)}}",
+    "body": "{{if(parameters.method === 'GET', undefined, parameters.body)}}"
+  },
+  "response": {
+    "output": "{{body}}"
+  },
+  "log": {
+    "sanitize": [
+      "request.headers",
+      "request.qs",
+      "request.body",
+      "response.body"
+    ]
+  }
+}

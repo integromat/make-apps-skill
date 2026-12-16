@@ -1,0 +1,178 @@
+[
+  {
+    "name": "hits",
+    "type": "array",
+    "label": "Search hits",
+    "spec": {
+      "type": "collection",
+      "spec": [
+        {
+          "name": "objectID",
+          "type": "text",
+          "label": "Item ID",
+          "help": "Digit string you can pass to getArticle."
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "label": "Title",
+          "help": "Story title when available."
+        },
+        {
+          "name": "url",
+          "type": "text",
+          "label": "URL",
+          "help": "Original article URL when present."
+        },
+        {
+          "name": "author",
+          "type": "text",
+          "label": "Author",
+          "help": "Case-sensitive Hacker News username of the author."
+        },
+        {
+          "name": "points",
+          "type": "number",
+          "label": "Points",
+          "help": "Current score, if available."
+        },
+        {
+          "name": "num_comments",
+          "type": "number",
+          "label": "Number of comments",
+          "help": "Number of comments on the story."
+        },
+        {
+          "name": "story_text",
+          "type": "text",
+          "label": "Story text",
+          "help": "Story text, which may contain HTML."
+        },
+        {
+          "name": "comment_text",
+          "type": "text",
+          "label": "Comment text",
+          "help": "Comment text, which may contain HTML."
+        },
+        {
+          "name": "story_id",
+          "type": "number",
+          "label": "Story ID",
+          "help": "ID of the associated story."
+        },
+        {
+          "name": "story_title",
+          "type": "text",
+          "label": "Story title",
+          "help": "Title of the associated story."
+        },
+        {
+          "name": "story_url",
+          "type": "text",
+          "label": "Story URL",
+          "help": "URL of the associated story."
+        },
+        {
+          "name": "parent_id",
+          "type": "number",
+          "label": "Parent ID",
+          "help": "ID of the parent item for a reply."
+        },
+        {
+          "name": "children",
+          "type": "array",
+          "label": "Child IDs",
+          "spec": {
+            "type": "number"
+          },
+          "help": "Child items or references in the order returned by the service."
+        },
+        {
+          "name": "parts",
+          "type": "array",
+          "label": "Poll option IDs",
+          "spec": {
+            "type": "number"
+          },
+          "help": "IDs of associated poll parts."
+        },
+        {
+          "name": "_tags",
+          "type": "array",
+          "label": "Tags",
+          "spec": {
+            "type": "text"
+          },
+          "help": "Provider tags used for search filters."
+        },
+        {
+          "name": "created_at",
+          "type": "date",
+          "label": "Created at",
+          "help": "Creation timestamp in UTC."
+        },
+        {
+          "name": "created_at_i",
+          "type": "number",
+          "label": "Created at (Unix seconds)",
+          "help": "Unix creation time in seconds."
+        },
+        {
+          "name": "updated_at",
+          "type": "date",
+          "label": "Updated at",
+          "help": "Last update timestamp."
+        },
+        {
+          "name": "_highlightResult",
+          "type": "collection",
+          "label": "Highlighted matches",
+          "help": "Provider highlights, which may contain HTML."
+        }
+      ]
+    },
+    "help": "Matching items on this page."
+  },
+  {
+    "name": "page",
+    "type": "number",
+    "label": "Page",
+    "help": "Current zero-based page."
+  },
+  {
+    "name": "nbPages",
+    "type": "number",
+    "label": "Number of pages",
+    "help": "Available page count for this query."
+  },
+  {
+    "name": "hitsPerPage",
+    "type": "number",
+    "label": "Hits per page",
+    "help": "Page size used by the search service."
+  },
+  {
+    "name": "nbHits",
+    "type": "number",
+    "label": "Estimated total matches",
+    "help": "Estimated count of matching items."
+  },
+  {
+    "name": "exhaustiveNbHits",
+    "type": "boolean",
+    "label": "Exact match count",
+    "help": "Whether the provider reports an exact match count."
+  },
+  {
+    "name": "query",
+    "type": "text",
+    "label": "Query",
+    "help": "Search phrase used by the provider."
+  },
+  {
+    "name": "processingTimeMS",
+    "type": "number",
+    "label": "Processing time (ms)",
+    "help": "Search processing time in milliseconds."
+  }
+]

@@ -1,0 +1,5 @@
+{
+  "source":{"docs":"hacker-news.md"},
+  "fixtures":"hacker-news.traces.yaml",
+  "attempts":[{"policy":"hacker-news.policy.json"}]
+}

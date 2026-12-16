@@ -1,18 +1,61 @@
 ---
 name: make-custom-apps
-description: Builds, extends, reviews, and tests Make custom (SDK) apps from real API contracts. Covers connections, modules, RPCs, webhooks, app IML functions, and API-change maintenance; not native apps, scenario building, or consuming existing Endpoints.
+description: Builds, extends, reviews, and tests Make custom (SDK) apps from real API contracts. Includes an optional App Factory for drafting and testing Endpoint-backed modules from OpenAPI, API documentation, npm packages and n8n nodes. Covers SDK Endpoint definitions, building scenario modules on top of Endpoints, connections, RPCs, webhooks, app IML functions and API changes. For scenario creation or edits, use make-scenario-building. For running and debugging scenarios, use make-scenario-operations.
 metadata:
   version: "0.3.0" # x-release-please-version
 ---
 
 # Make custom apps — build, test, maintain
 
-Owns SDK app definitions/lifecycle, including app IML functions. Excludes native apps, platform-SDK
-development, organization Custom Functions. Scenarios →
-[make-scenario-building](https://github.com/integromat/make-skills/blob/main/skills/make-scenario-building/SKILL.md); Endpoint execution →
-[make-endpoints](https://github.com/integromat/make-skills/blob/main/skills/make-endpoints/SKILL.md). No required model/editor/private KB/company account.
-Skill installation grants neither tools nor permissions; package installation grants no permissions,
-runtime enablement or publication.
+Use this skill to define and test **custom app components**, including app IML functions.
+Native apps, platform SDK development and organization Custom Functions are out of scope.
+Build a **Get an Article** Action here. To add it to a user's workflow, use
+[Make Skills](https://github.com/integromat/make-skills#skills). Load only the relevant skill.
+
+| Task | Companion skill |
+| --- | --- |
+| Design, create or edit a scenario using existing modules | [make-scenario-building](https://github.com/integromat/make-skills/blob/main/skills/make-scenario-building/SKILL.md) |
+| Run a scenario, manage activation or debug an execution | [make-scenario-operations](https://github.com/integromat/make-skills/blob/main/skills/make-scenario-operations/SKILL.md) |
+| Find a team, inspect a scenario or check connection health | [make-scenario-explore](https://github.com/integromat/make-skills/blob/main/skills/make-scenario-explore/SKILL.md) |
+| Resolve scenario MCP scope issues, tool refusals or mapping conventions | [make-scenario-reference](https://github.com/integromat/make-skills/blob/main/skills/make-scenario-reference/SKILL.md) |
+| Discover or call an existing Endpoint from the CLI | [make-endpoints](https://github.com/integromat/make-skills/blob/main/skills/make-endpoints/SKILL.md) |
+| Request a managed credential for app tests | [make-credential-requests](https://github.com/integromat/make-skills/blob/main/skills/make-credential-requests/SKILL.md) |
+
+For a combined request, verify the app first. Pass the approved team, app version,
+module names, field mappings and expected bundles to the scenario task. Keep credentials
+in Make. Return here if the module's definition needs a fix. This skill is portable across
+models and editors. Installing it grants no access or permission to run, activate or publish.
+
+## Start from a package or API specification
+
+For a new integration from OpenAPI, API documentation, an n8n node or a JavaScript SDK,
+use the optional [App Factory](references/app-factory.md). It drafts local editor sections,
+compares requests and module outputs against independent fixtures and records unresolved
+operations. Review the report before continuing with the SDK workflow below. For an existing
+app, preserve its identifiers and inventory the deployed sections first.
+
+## Build scenario modules on top of SDK Endpoints
+
+When an app needs reusable API operations, define each regular request once as an Endpoint.
+Create the scenario module separately in the same app version. Its Communication can be as small as
+
+```json
+{
+  "endpoint": "getArticle",
+  "input": { "articleId": "{{parameters.articleId}}" },
+  "response": { "output": "{{body}}" }
+}
+```
+
+The scenario runs the module. SDK and AI callers can call the Endpoint directly. Several modules
+can reuse it with different forms and outputs. A compound Action can call more than one Endpoint.
+Keep authentication in Base and the connection. Put form fields, selectors, paging and bundle
+mapping in the module. Use this pattern for Action, Search and Universal modules. Triggers and
+webhooks cannot use the directive.
+
+A module-only app is valid. Once the app defines Endpoints, include `arbitraryCall` as required by
+[Make](https://developers.make.com/custom-apps-documentation/app-components/endpoints#arbitrary-call-endpoint).
+For the full flow, follow [Endpoint to module, end to end](references/endpoint-module-e2e.md).
 
 ## SDK-first: direct Make TypeScript SDK authoring
 
@@ -69,14 +112,17 @@ contract/access.
 2. **Design.** Coverage matrix: operation → method/path/version, auth/scopes, path/query/body
    inputs, list/item outputs, pagination/errors/limits → component. Keep omissions/provider limits
    visible. First-class actions/searches; universal API-call is fallback,
-   universal-only/connection-only explicitly scoped/labeled. Selectors/dependent inputs/dynamic
-   schemas → RPCs, not bare IDs; selector ≠ output schema. Polling state ≠ webhook lifecycle:
-   registration/verification/events/deletion belong together. App helpers use the documented
+   universal-only/connection-only explicitly scoped/labeled. Map each module to its
+   [Endpoint inputs](references/sdk-endpoints.md#3a-building-modules-on-top-of-endpoints-endpoints-first-pattern)
+   before writing IML. Use RPCs for selectors and dynamic fields. Test delegated RPCs on the
+   target runtime and keep a Base-backed fallback for the [observed EU1 failure](references/parameters-and-rpcs.md#dynamic-options-rpcs).
+   For event delivery, distinguish polling state from the webhook lifecycle. Webhook
+   registration, verification, delivery and deletion belong together. App helpers use the documented
    runtime. Reuse verified components where authorized; corrections stay grounded.
-3. **Build.** Dependencies first: app → Base → connections/functions → RPCs/webhooks →
-   modules/endpoints. New app: `make.sdk.apps.create` (`private: true`; every other field per the
-   actual contract, e.g. required `audience` verified, not guessed) → Base → component calls;
-   existing app: update the inventoried target. Keep returned app/version/component IDs; upload
+3. **Build.** Create the app, Base, connections and helpers first. Create any Endpoints
+   before the modules or RPCs that call them. Bind webhooks before instant triggers.
+   For a new private app, use `make.sdk.apps.create` with `private: true` and verified required
+   fields such as `audience`. For an existing app, update the inventoried target. Keep returned app/version/component IDs; upload
    full section source strings with `setSection`, read back with `getSection`. (MCP route:
    `custom_app_create` → `custom_app_base_set` → component tools.) New authenticated RPC: configure CREATE, then UPDATE its connection,
    then detail-read. Preserve export format; change generators, regenerate. Respect Base inheritance
@@ -131,6 +177,7 @@ apps/installers or current-provider behavior.
 
 | Trigger | Reference |
 | --- | --- |
+| Draft and compare an app from OpenAPI, documentation, npm or an n8n node | [App Factory](references/app-factory.md) |
 | Research, inventory, investigation | [Research](references/research-and-inventory.md) |
 | Conflicting/stale sources | [Source hierarchy](references/source-hierarchy.md) |
 | Base, auth/OAuth, scopes, validation/secrets | [Connections](references/base-and-connections.md) |
@@ -140,6 +187,8 @@ apps/installers or current-provider behavior.
 | Epoch/polling/dedup/instant triggers/webhook lifecycle | [Triggers](references/webhooks-and-polling.md) |
 | App helpers/tests | [IML functions](references/iml-functions.md) |
 | Endpoint definitions/capability checks | [SDK Endpoints](references/sdk-endpoints.md) |
+| Create a module from an Endpoint and verify both paths | [Hacker News walkthrough](references/endpoint-module-e2e.md) |
+| Add authentication to the same pattern | [Brave Search and Langfuse](references/endpoint-connections.md) |
 | Interface/auth/upload/readback/visibility/release | [Tooling](references/tooling-and-release.md) |
 | Review/severity/QA cases/evidence | [QA](references/review-and-qa.md) |
 | Auditing an app against the rules (applicability tables, sweeps) | [Review sweeps](references/review-sweeps.md) |

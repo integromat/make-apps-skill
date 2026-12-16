@@ -1,0 +1,12 @@
+{
+  "name": "make-endpoint-module-roundtrip",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Explicit live dependencies for the Hacker News walkthrough. Offline checks use Node alone.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@makehq/sdk": "1.21.0",
+    "@makehq/endpoints-sdk": "0.18.0"
+  }
+}

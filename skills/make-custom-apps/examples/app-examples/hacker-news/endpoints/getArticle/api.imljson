@@ -1,0 +1,7 @@
+{
+  "url": "/items/{{parameters.articleId}}",
+  "method": "GET",
+  "response": {
+    "output": "{{body}}"
+  }
+}

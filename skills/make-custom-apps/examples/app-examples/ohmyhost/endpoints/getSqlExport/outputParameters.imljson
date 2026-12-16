@@ -1,0 +1,81 @@
+[
+  {
+    "name": "id",
+    "type": "text",
+    "label": "Export ID"
+  },
+  {
+    "name": "project_id",
+    "type": "text",
+    "label": "Project ID"
+  },
+  {
+    "name": "state",
+    "type": "text",
+    "label": "State"
+  },
+  {
+    "name": "requested_at",
+    "type": "date",
+    "label": "Requested at"
+  },
+  {
+    "name": "next_request_at",
+    "type": "date",
+    "label": "Next request at"
+  },
+  {
+    "name": "next_poll_after_seconds",
+    "type": "uinteger",
+    "label": "Next poll after (seconds)"
+  },
+  {
+    "name": "error",
+    "type": "collection",
+    "label": "Error",
+    "spec": [
+      {
+        "name": "code",
+        "type": "text",
+        "label": "Code"
+      },
+      {
+        "name": "message",
+        "type": "text",
+        "label": "Message"
+      },
+      {
+        "name": "retryable",
+        "type": "boolean",
+        "label": "Retryable"
+      },
+      {
+        "name": "suggested_action",
+        "type": "text",
+        "label": "Suggested action"
+      }
+    ]
+  },
+  {
+    "name": "archive",
+    "type": "collection",
+    "label": "Archive",
+    "spec": [
+      {
+        "name": "sha256",
+        "type": "text",
+        "label": "Archive SHA-256"
+      },
+      {
+        "name": "size_bytes",
+        "type": "uinteger",
+        "label": "Archive size (bytes)"
+      },
+      {
+        "name": "expires_at",
+        "type": "date",
+        "label": "Archive expires at"
+      }
+    ]
+  }
+]

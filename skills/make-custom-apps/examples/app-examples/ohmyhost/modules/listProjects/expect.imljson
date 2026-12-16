@@ -1,0 +1,13 @@
+[
+  {
+    "name": "limit",
+    "type": "uinteger",
+    "label": "Limit",
+    "default": 20,
+    "validate": {
+      "min": 1,
+      "max": 500
+    },
+    "help": "Maximum number of projects to return."
+  }
+]

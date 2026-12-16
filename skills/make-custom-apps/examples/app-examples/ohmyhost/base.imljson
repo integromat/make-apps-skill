@@ -1,0 +1,14 @@
+{
+  "baseUrl": "https://app.ohmyho.st",
+  "headers": {
+    "Authorization": "Bearer {{connection.apiKey}}",
+    "Accept": "application/json"
+  },
+  "log": {
+    "sanitize": [
+      "request.headers.authorization"
+    ]
+  },
+  "followRedirects": false,
+  "followAllRedirects": false
+}

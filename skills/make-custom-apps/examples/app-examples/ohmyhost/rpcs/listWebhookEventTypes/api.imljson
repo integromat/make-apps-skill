@@ -1,0 +1,14 @@
+{
+  "url": "/v1/projects/{{encodeURL(parameters.project_id)}}/database/watches",
+  "method": "GET",
+  "qs": {
+    "environment": "{{parameters.environment}}"
+  },
+  "response": {
+    "iterate": "{{distinct(merge(split('data.*,database.created,database.ready,database.woke,database.slept,database.suspended,database.resized,database.deleted', ','), map(ifempty(body.items, emptyarray), 'event_type')))}}",
+    "output": {
+      "label": "{{item}}",
+      "value": "{{item}}"
+    }
+  }
+}

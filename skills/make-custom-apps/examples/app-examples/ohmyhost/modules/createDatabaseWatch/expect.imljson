@@ -1,0 +1,97 @@
+[
+  {
+    "name": "project_id",
+    "type": "select",
+    "label": "Project",
+    "required": true,
+    "options": "rpc://listProjects",
+    "mode": "edit",
+    "help": "Select a project or map its ID."
+  },
+  {
+    "name": "environment",
+    "type": "select",
+    "label": "Environment",
+    "required": true,
+    "options": [
+      {
+        "label": "Dev",
+        "value": "dev"
+      },
+      {
+        "label": "Prod",
+        "value": "prod"
+      }
+    ],
+    "help": "Target Dev or Prod database environment."
+  },
+  {
+    "name": "schema",
+    "type": "text",
+    "label": "Schema",
+    "required": false,
+    "default": "public",
+    "validate": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$"
+    }
+  },
+  {
+    "name": "table",
+    "type": "select",
+    "label": "Table",
+    "required": true,
+    "options": "rpc://listDatabaseTables",
+    "mode": "edit",
+    "help": "Select a table from the chosen environment (may wake a sleeping database) or map its name."
+  },
+  {
+    "name": "columns",
+    "type": "array",
+    "label": "Columns",
+    "required": true,
+    "spec": {
+      "type": "select",
+      "label": "Column",
+      "options": "rpc://listTableColumns",
+      "mode": "edit"
+    },
+    "validate": {
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "help": "Pick columns from the selected table or map column names."
+  },
+  {
+    "name": "operations",
+    "type": "array",
+    "label": "Operations",
+    "required": false,
+    "spec": {
+      "type": "select",
+      "options": [
+        {
+          "label": "Insert",
+          "value": "insert"
+        },
+        {
+          "label": "Update",
+          "value": "update"
+        },
+        {
+          "label": "Delete",
+          "value": "delete"
+        }
+      ]
+    }
+  },
+  {
+    "name": "idempotency_key",
+    "type": "text",
+    "label": "Idempotency key",
+    "required": true,
+    "validate": {
+      "min": 1,
+      "max": 128
+    }
+  }
+]

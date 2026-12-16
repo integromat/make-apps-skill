@@ -1,0 +1,14 @@
+{
+  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAX",
+  "project_id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "state": "succeeded",
+  "requested_at": "2026-12-01T12:00:00.000Z",
+  "next_request_at": "2026-12-02T12:00:00.000Z",
+  "next_poll_after_seconds": null,
+  "error": null,
+  "archive": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size_bytes": 1024,
+    "expires_at": "2026-12-08T12:00:00.000Z"
+  }
+}

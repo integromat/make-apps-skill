@@ -1,0 +1,24 @@
+{
+  "url": "/v1/projects/{{encodeURL(parameters.project_id)}}/database/sql",
+  "method": "POST",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "environment": "{{parameters.environment}}",
+    "mode": "read",
+    "sql": "SELECT tablename FROM pg_tables WHERE schemaname = $1 ORDER BY tablename",
+    "params": [
+      "{{ifempty(parameters.schema, 'public')}}"
+    ],
+    "transaction": true,
+    "max_rows": 500
+  },
+  "response": {
+    "iterate": "{{body.statements[1].rows}}",
+    "output": {
+      "label": "{{item.tablename}}",
+      "value": "{{item.tablename}}"
+    }
+  }
+}

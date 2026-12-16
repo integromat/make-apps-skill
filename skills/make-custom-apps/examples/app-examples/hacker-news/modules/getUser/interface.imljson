@@ -1,0 +1,17 @@
+[
+  {
+    "name": "username",
+    "type": "text",
+    "label": "Username"
+  },
+  {
+    "name": "karma",
+    "type": "number",
+    "label": "Karma"
+  },
+  {
+    "name": "about",
+    "type": "text",
+    "label": "About"
+  }
+]

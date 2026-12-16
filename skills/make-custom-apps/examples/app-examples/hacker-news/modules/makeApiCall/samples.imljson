@@ -1,0 +1,11 @@
+{
+  "statusCode": 200,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "id": 8863,
+    "title": "Example story",
+    "children": []
+  }
+}

@@ -19,9 +19,73 @@ function filesUnder(root) {
 }
 
 function checkInputs(communication, definitions, label) {
-  const names = new Set(definitions.map((field) => field.name));
+  const names = new Set();
+  for (const field of definitions) {
+    assert.ok(typeof field.name === 'string' && field.name.trim(), `Missing input name in ${label}`);
+    assert.ok(!names.has(field.name), `Duplicate input ${field.name} in ${label}`);
+    names.add(field.name);
+  }
   for (const match of JSON.stringify(communication).matchAll(/parameters\.([A-Za-z_]\w*)/g)) {
     assert.ok(names.has(match[1]), `Undeclared input ${match[1]} in ${label}`);
+  }
+}
+
+function isObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+// A delegated call has two contracts. checkInputs checks expressions against the module form.
+// Here we check the keys sent to the Endpoint, including the effective input on later pages.
+// This cannot prove the types or values produced by IML at runtime.
+export function checkEndpointModule(communication, contracts, label) {
+  const steps = Array.isArray(communication) ? communication : [communication];
+  assert.ok(steps.length, `${label}: missing Endpoint call`);
+  for (const [index, step] of steps.entries()) {
+    const where = `${label} step ${index + 1}`;
+    assert.ok(isObject(step), `${where}: expected a request object`);
+    for (const key of ['url', 'method', 'headers', 'qs', 'body', 'encodeUrl', 'ca', 'type', 'gzip',
+      'aws', 'followRedirects', 'followAllRedirects', 'oauth', 'agency']) {
+      assert.ok(!Object.hasOwn(step, key), `${where}: HTTP directive ${key} cannot accompany endpoint`);
+    }
+    assert.ok(!Object.hasOwn(step, 'endpointPagination'), `${where}: replace endpointPagination with pagination`);
+    assert.ok(!Object.hasOwn(step.response ?? {}, 'trigger'), `${where}: a trigger cannot delegate`);
+
+    const target = checkCall(step.endpoint, step.input, where);
+    if (!Object.hasOwn(step, 'pagination')) continue;
+    const page = step.pagination;
+    const path = `${where} pagination`;
+    assert.ok(isObject(page), `${path} must be an object`);
+    for (const key of Object.keys(page)) {
+      assert.ok(['endpoint', 'input', 'mergeWithParent', 'condition'].includes(key), `${path}: unknown directive ${key}`);
+    }
+    const { endpoint = target, input = {}, mergeWithParent = true } = page;
+    assert.equal(typeof mergeWithParent, 'boolean', `${path}: mergeWithParent must be a boolean`);
+    if (Object.hasOwn(page, 'condition')) {
+      assert.ok(['string', 'boolean'].includes(typeof page.condition), `${path}: invalid condition`);
+    }
+    assert.ok(isObject(input), `${path}: input must be an object`);
+    checkCall(endpoint, mergeWithParent ? { ...step.input, ...input } : input, path, true);
+  }
+
+  function checkCall(endpoint, input = {}, where, pagination = false) {
+    const name = isObject(endpoint) ? endpoint.name : endpoint;
+    assert.ok(typeof name === 'string' && contracts.has(name), `${where}: Unknown Endpoint ${name}`);
+    if (isObject(endpoint)) {
+      for (const key of Object.keys(endpoint)) {
+        assert.ok(key === 'name' || (!pagination && key === 'connection' && typeof endpoint.connection === 'string'),
+          `${where}: invalid endpoint.${key}`);
+      }
+    }
+    assert.ok(isObject(input), `${where}: input must be an object`);
+    const fields = contracts.get(name);
+    for (const key of Object.keys(input)) {
+      assert.ok(fields.some((field) => field.name === key), `${where}: Unknown input ${key} for ${name}`);
+    }
+    for (const field of fields) {
+      assert.ok(!field.required || Object.hasOwn(input, field.name),
+        `${where}: Missing required input ${field.name} for ${name}`);
+    }
+    return name;
   }
 }
 
@@ -177,6 +241,26 @@ export function validateExamples(root = DEFAULT_EXAMPLES) {
     'app-examples/github-webhook': ['connection/api.imljson', 'connection/parameters.imljson',
       'webhook/api.imljson', 'webhook/parameters.imljson', 'webhook/attach.imljson', 'webhook/detach.imljson',
       'trigger/api.imljson', 'trigger/parameters.imljson', 'trigger/interface.imljson', 'trigger/samples.imljson'],
+    'app-examples/ohmyhost': ['base.imljson',
+      'connections/ohmyhost/api.imljson', 'connections/ohmyhost/parameters.imljson',
+      'connections/ohmyhostExport/api.imljson', 'connections/ohmyhostExport/parameters.imljson',
+      'endpoints/listProjects/api.imljson', 'endpoints/listProjects/inputParameters.imljson', 'endpoints/listProjects/outputParameters.imljson', 'endpoints/listProjects/scope.imljson',
+      'endpoints/executeSql/api.imljson', 'endpoints/executeSql/inputParameters.imljson', 'endpoints/executeSql/outputParameters.imljson', 'endpoints/executeSql/scope.imljson',
+      'endpoints/createDatabaseWatch/api.imljson', 'endpoints/createDatabaseWatch/inputParameters.imljson', 'endpoints/createDatabaseWatch/outputParameters.imljson', 'endpoints/createDatabaseWatch/scope.imljson',
+      'endpoints/createDatabaseWebhook/api.imljson', 'endpoints/createDatabaseWebhook/inputParameters.imljson', 'endpoints/createDatabaseWebhook/outputParameters.imljson', 'endpoints/createDatabaseWebhook/scope.imljson',
+      'endpoints/getSqlExport/api.imljson', 'endpoints/getSqlExport/inputParameters.imljson', 'endpoints/getSqlExport/outputParameters.imljson', 'endpoints/getSqlExport/scope.imljson',
+      'endpoints/createSqlExportDownloadLink/api.imljson', 'endpoints/createSqlExportDownloadLink/inputParameters.imljson', 'endpoints/createSqlExportDownloadLink/outputParameters.imljson', 'endpoints/createSqlExportDownloadLink/scope.imljson',
+      'endpoints/arbitraryCall/api.imljson', 'endpoints/arbitraryCall/inputParameters.imljson', 'endpoints/arbitraryCall/outputParameters.imljson', 'endpoints/arbitraryCall/scope.imljson',
+      'modules/listProjects/api.imljson', 'modules/listProjects/expect.imljson', 'modules/listProjects/interface.imljson', 'modules/listProjects/parameters.imljson', 'modules/listProjects/samples.imljson',
+      'modules/executeSql/api.imljson', 'modules/executeSql/expect.imljson', 'modules/executeSql/interface.imljson', 'modules/executeSql/parameters.imljson', 'modules/executeSql/samples.imljson',
+      'modules/createDatabaseWatch/api.imljson', 'modules/createDatabaseWatch/expect.imljson', 'modules/createDatabaseWatch/interface.imljson', 'modules/createDatabaseWatch/parameters.imljson', 'modules/createDatabaseWatch/samples.imljson',
+      'modules/createDatabaseWebhook/api.imljson', 'modules/createDatabaseWebhook/expect.imljson', 'modules/createDatabaseWebhook/interface.imljson', 'modules/createDatabaseWebhook/parameters.imljson', 'modules/createDatabaseWebhook/samples.imljson',
+      'modules/getSqlExport/api.imljson', 'modules/getSqlExport/expect.imljson', 'modules/getSqlExport/interface.imljson', 'modules/getSqlExport/parameters.imljson', 'modules/getSqlExport/samples.imljson',
+      'modules/makeApiCall/api.imljson', 'modules/makeApiCall/expect.imljson', 'modules/makeApiCall/interface.imljson', 'modules/makeApiCall/parameters.imljson', 'modules/makeApiCall/samples.imljson',
+      'rpcs/listProjects/api.imljson', 'rpcs/listProjects/parameters.imljson',
+      'rpcs/listDatabaseTables/api.imljson', 'rpcs/listDatabaseTables/parameters.imljson',
+      'rpcs/listTableColumns/api.imljson', 'rpcs/listTableColumns/parameters.imljson',
+      'rpcs/listWebhookEventTypes/api.imljson', 'rpcs/listWebhookEventTypes/parameters.imljson'],
     'custom-iml': ['defaultIfNull.js', 'default-if-null.test.mjs', 'expect.imljson',
       'output.imljson', 'interface.imljson', 'samples.imljson'],
   };
@@ -226,6 +310,59 @@ export function validateExamples(root = DEFAULT_EXAMPLES) {
   }, 'defaultIfNull caller dependency must match the shipped function');
   checkInputs(helperOutput, read('custom-iml/expect.imljson'), 'helper caller');
   checkFlatOutput(helperOutput, read('custom-iml/interface.imljson'), read('custom-iml/samples.imljson'), 'helper caller');
+  const omhEndpoints = new Set(['listProjects', 'executeSql', 'createDatabaseWatch', 'createDatabaseWebhook',
+    'getSqlExport', 'createSqlExportDownloadLink', 'arbitraryCall']);
+  const omhRpcs = new Set(['listProjects', 'listDatabaseTables', 'listTableColumns', 'listWebhookEventTypes']);
+  const contracts = new Map();
+  for (const ep of omhEndpoints) {
+    const epApi = read(`app-examples/ohmyhost/endpoints/${ep}/api.imljson`);
+    const epInputs = read(`app-examples/ohmyhost/endpoints/${ep}/inputParameters.imljson`);
+    assert.ok(isObject(epApi) && !Object.hasOwn(epApi, 'endpoint') && !Object.hasOwn(epApi, 'input') &&
+      !Object.hasOwn(epApi, 'pagination'), `Endpoint ${ep} cannot delegate, paginate, or contain multiple requests`);
+    checkInputs(epApi, epInputs, `ohmyhost endpoint ${ep}`);
+    contracts.set(ep, epInputs);
+    if (ep === 'arbitraryCall') {
+      const outputs = read(`app-examples/ohmyhost/endpoints/${ep}/outputParameters.imljson`);
+      assert.deepEqual(epInputs.map((p) => p.name).sort(), ['body', 'headers', 'method', 'qs', 'url'],
+        'arbitraryCall input names');
+      assert.deepEqual(epInputs.filter((p) => p.required).map((p) => p.name).sort(), ['method', 'url'],
+        'arbitraryCall required inputs');
+      assert.deepEqual(outputs.map((p) => p.name).sort(), ['body', 'headers', 'statusCode'],
+        'arbitraryCall output names');
+      for (const field of [...epInputs, ...outputs]) {
+        assert.ok(typeof field.help === 'string' && field.help.trim(), `arbitraryCall.${field.name} needs help`);
+      }
+    }
+    for (const p of epInputs) {
+      if (ep === 'arbitraryCall' && p.name === 'body') {
+        assert.equal(p.type, 'any', 'arbitraryCall.body must use type "any"');
+        continue;
+      }
+      assert.equal(p.type, 'json', `ohmyhost endpoint ${ep}.${p.name} must use per-parameter type "json"`);
+      assert.ok(p.schema && typeof p.schema === 'object' && !Array.isArray(p.schema),
+        `ohmyhost endpoint ${ep}.${p.name} missing schema`);
+      assert.ok(!JSON.stringify(p.schema).includes('"$ref"'),
+        `ohmyhost endpoint ${ep}.${p.name} schema must inline all $refs`);
+    }
+  }
+  for (const mod of ['listProjects', 'executeSql', 'createDatabaseWatch', 'createDatabaseWebhook', 'getSqlExport', 'makeApiCall']) {
+    const modApi = read(`app-examples/ohmyhost/modules/${mod}/api.imljson`);
+    const modInputs = [...read(`app-examples/ohmyhost/modules/${mod}/parameters.imljson`),
+      ...read(`app-examples/ohmyhost/modules/${mod}/expect.imljson`)];
+    checkInputs(modApi, modInputs, `ohmyhost module ${mod}`);
+    checkEndpointModule(modApi, contracts, `ohmyhost module ${mod}`);
+    for (const match of JSON.stringify(modInputs).matchAll(/rpc:\/\/([A-Za-z][A-Za-z0-9_]*)/g)) {
+      assert.ok(omhRpcs.has(match[1]), `ohmyhost module ${mod} references unknown RPC ${match[1]}`);
+    }
+  }
+  for (const rpc of omhRpcs) {
+    const rpcApi = read(`app-examples/ohmyhost/rpcs/${rpc}/api.imljson`);
+    checkInputs(rpcApi, read(`app-examples/ohmyhost/rpcs/${rpc}/parameters.imljson`), `ohmyhost rpc ${rpc}`);
+    assert.equal(rpcApi.endpoint, undefined, `ohmyhost rpc ${rpc} must not use endpoint delegation`);
+    assert.equal(typeof rpcApi.response?.iterate, 'string', `ohmyhost rpc ${rpc} iterate must be a string`);
+    assert.equal(typeof rpcApi.response?.output?.label, 'string', `ohmyhost rpc ${rpc} label must be a string`);
+    assert.equal(typeof rpcApi.response?.output?.value, 'string', `ohmyhost rpc ${rpc} value must be a string`);
+  }
   const copiedSnippets = checkSnippetManifest(root, json);
   for (const value of json.values()) checkParameterValidation(value);
   checkRegressionContracts(read);

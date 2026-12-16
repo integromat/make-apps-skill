@@ -17,7 +17,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const SCHEMA_DIR = dirname(fileURLToPath(import.meta.url));
 const COMPONENT_EXTENSIONS = ['.imljson', '.json'];
 
-// Section name -> schema file. Sections that are absent here have no editor schema.
+// Default section mapping. schemaFor also handles path-specific cases.
 const BY_SECTION = {
 	parameters: 'parameters.json',
 	expect: 'parameters.json',
@@ -61,10 +61,15 @@ export function stripComments(text) {
 	return out;
 }
 
-/** Pick the schema for one file, or null when the editor has none for it. */
+/** Pick the schema for one file, or null if no local mapping applies. */
 export function schemaFor(relPath, data) {
 	const parts = relPath.split(sep);
 	const section = basename(relPath).replace(/\.(imljson|json)$/, '');
+	// This repository stores both Forman lists under the SDK section names.
+	// The pinned VS Code package has no filename globs for these sections.
+	if (parts.at(-3) === 'endpoints' && (section === 'inputParameters' || section === 'outputParameters')) {
+		return 'parameters.json';
+	}
 	if (section === 'api') {
 		if (parts.includes('endpoints')) return 'endpoint-api.json';
 		// The receiver `api` of a webhook is not a request definition and has no editor schema.

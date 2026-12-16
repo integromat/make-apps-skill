@@ -1,0 +1,66 @@
+[
+  {
+    "name": "items",
+    "type": "array",
+    "label": "Projects",
+    "spec": {
+      "type": "collection",
+      "spec": [
+        {
+          "name": "id",
+          "type": "text",
+          "label": "Project ID"
+        },
+        {
+          "name": "organization_id",
+          "type": "text",
+          "label": "Workspace ID"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Name"
+        },
+        {
+          "name": "handle",
+          "type": "text",
+          "label": "Handle"
+        },
+        {
+          "name": "data_mode",
+          "type": "text",
+          "label": "Data mode"
+        },
+        {
+          "name": "region",
+          "type": "text",
+          "label": "Region"
+        },
+        {
+          "name": "created_at",
+          "type": "date",
+          "label": "Created at"
+        }
+      ]
+    },
+    "help": "Projects on the current page."
+  },
+  {
+    "name": "next_cursor",
+    "type": "text",
+    "label": "Next cursor",
+    "help": "Pass this cursor on the next request, if present."
+  },
+  {
+    "name": "next_step",
+    "type": "text",
+    "label": "Next step",
+    "help": "Guidance returned for an empty initial page, if present."
+  },
+  {
+    "name": "say_to_user",
+    "type": "text",
+    "label": "Message",
+    "help": "Optional provider guidance for the user."
+  }
+]

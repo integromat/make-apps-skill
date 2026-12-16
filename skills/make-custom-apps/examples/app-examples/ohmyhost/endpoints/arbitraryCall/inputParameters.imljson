@@ -1,0 +1,93 @@
+[
+  {
+    "name": "url",
+    "label": "URL",
+    "help": "Enter a relative path under https://app.ohmyho.st, such as /v1/projects. Supply query parameters separately.",
+    "type": "json",
+    "required": true,
+    "schema": {
+      "type": "string",
+      "pattern": "^/v1/[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*$",
+      "maxLength": 1024
+    }
+  },
+  {
+    "name": "method",
+    "label": "Method",
+    "help": "Choose the HTTP method documented for the operation.",
+    "type": "json",
+    "required": true,
+    "schema": {
+      "type": "string",
+      "enum": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ],
+      "default": "GET"
+    }
+  },
+  {
+    "name": "headers",
+    "label": "Headers",
+    "help": "Use lowercase idempotency-key or if-match only. The connection supplies authorization.",
+    "type": "json",
+    "required": false,
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "idempotency-key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$"
+        },
+        "if-match": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$"
+        }
+      }
+    }
+  },
+  {
+    "name": "qs",
+    "label": "Query string",
+    "help": "Use limit, cursor, search or environment where supported by the selected route.",
+    "type": "json",
+    "required": false,
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "minimum": 1,
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "cursor": {
+          "type": "string"
+        },
+        "search": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "body",
+    "label": "Body",
+    "help": "Map a JSON value directly. GET ignores the body.",
+    "type": "any",
+    "required": false
+  }
+]

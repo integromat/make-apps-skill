@@ -1,0 +1,6 @@
+{
+  "reference": "https://github.com/HackerNews/API",
+  "name":"public-news-check",
+  "effects":{"getStory":"read","getMaxItem":"read"},
+  "generic":["getMaxItem"]
+}

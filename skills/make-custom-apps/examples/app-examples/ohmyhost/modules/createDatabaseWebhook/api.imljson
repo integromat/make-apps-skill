@@ -1,0 +1,28 @@
+{
+  "endpoint": "createDatabaseWebhook",
+  "input": {
+    "projectId": "{{parameters.project_id}}",
+    "environment": "{{parameters.environment}}",
+    "url": "{{parameters.url}}",
+    "eventTypes": "{{parameters.event_types}}",
+    "idempotencyKey": "{{parameters.idempotency_key}}"
+  },
+  "log": {
+    "sanitize": [
+      "request.headers.authorization",
+      "request.body.url",
+      "response.body.secret",
+      "response.body.url",
+      "request.body.headers"
+    ]
+  },
+  "response": {
+    "output": {
+      "id": "{{body.id}}",
+      "environment": "{{body.environment}}",
+      "event_types": "{{body.event_types}}",
+      "header_names": "{{body.header_names}}",
+      "created_at": "{{body.created_at}}"
+    }
+  }
+}

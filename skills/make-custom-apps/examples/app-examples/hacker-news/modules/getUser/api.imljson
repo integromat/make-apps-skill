@@ -1,0 +1,9 @@
+{
+  "endpoint": "getUser",
+  "input": {
+    "username": "{{parameters.username}}"
+  },
+  "response": {
+    "output": "{{body}}"
+  }
+}

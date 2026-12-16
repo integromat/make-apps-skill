@@ -1,0 +1,26 @@
+[
+  {
+    "name": "limit",
+    "type": "json",
+    "label": "Limit",
+    "help": "Maximum items per page (1-100).",
+    "required": false,
+    "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 50
+    }
+  },
+  {
+    "name": "cursor",
+    "type": "json",
+    "label": "Cursor",
+    "help": "Opaque pagination cursor from next_cursor.",
+    "required": false,
+    "schema": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    }
+  }
+]

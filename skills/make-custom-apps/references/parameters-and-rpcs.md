@@ -140,9 +140,22 @@ Guides: [labels and visibility](../examples/current-knowledge/guides/labels-visi
 ## Dynamic options RPCs
 
 RPCs execute during scenario configuration, not as substitutes for action execution.
-Bind each RPC to the same connection or connection list as its calling module.
-This requirement also applies to request-less RPCs; a static response does not
-remove the component's connection-compatibility requirement.
+Bind each RPC to the same connection or connection list as its calling module (and add
+`altConnection` when an RPC picker such as a project list is shared with a module on a
+secondary connection). Keep the connection compatible even when the RPC returns static options.
+
+[Make documents inline Endpoint calls from RPCs](https://developers.make.com/custom-apps-documentation/app-components/endpoints#use-an-endpoint-from-a-module-or-rpc).
+Use a static sibling `endpoint` name and a single `input` object. An RPC still owns
+its option labels, values and result limit. Keep `rpc://` selectors on the module
+form. The Endpoint receives the selected value as a declared input.
+
+**EU1 observation.** In the [ohmyho.st example](../examples/app-examples/ohmyhost/README.md),
+`make.sdk.rpcs.test` returned HTTP 424 (`Endpoint not found`) on `eu1.make.com`
+with and without pagination. Test the picker in the target environment. If the
+error persists after checking the app version, exact Endpoint name, visibility
+and connection, use the same provider operation via a Base-inherited relative
+HTTP request in the RPC. Remove the delegation fields from that request.
+Retest the RPC and the actual dropdown separately.
 
 Use a select's `"options": "rpc://getUsers"` for a bounded list. Return an array
 of `{label, value}` objects through iteration and output. A standard response fragment is:

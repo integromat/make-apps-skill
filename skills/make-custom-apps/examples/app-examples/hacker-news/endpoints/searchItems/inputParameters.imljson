@@ -1,0 +1,57 @@
+[
+  {
+    "name": "query",
+    "type": "json",
+    "label": "Query",
+    "required": false,
+    "schema": {
+      "type": "string"
+    },
+    "help": "Enter a keyword or phrase. Omit to search by tags only."
+  },
+  {
+    "name": "tags",
+    "type": "json",
+    "label": "Tags",
+    "required": false,
+    "schema": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "ask_hn",
+          "comment",
+          "front_page",
+          "poll",
+          "show_hn",
+          "story"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "help": "Select tags the same item must match. For example, combine Story and Show HN. Story and Comment together match no items."
+  },
+  {
+    "name": "page",
+    "type": "json",
+    "label": "Page",
+    "required": false,
+    "schema": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "help": "Zero-based page index. Defaults to 0."
+  },
+  {
+    "name": "hitsPerPage",
+    "type": "json",
+    "label": "Hits per page",
+    "required": false,
+    "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "help": "Request 1 to 100 hits per page. Defaults to 100."
+  }
+]
