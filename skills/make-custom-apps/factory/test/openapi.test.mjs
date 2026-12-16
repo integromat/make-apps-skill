@@ -362,3 +362,121 @@ test('Do not silently forward credentials in bodies, use unsupported optional bo
     reject(code, (d, o) => (d.paths['/widgets'] = { post: { ...o, requestBody: body } }));
   }
 });
+
+function writes() {
+  const doc = minimal();
+  const itemKey = { name: 'itemKey', in: 'path', required: true, schema: text };
+  const item = {
+    type: 'object',
+    properties: { itemType: text, title: text, tags: { type: 'array', items: text } },
+    required: ['itemType'],
+  };
+  const map = { type: 'object', additionalProperties: true };
+  const report = { type: 'object', properties: { successful: map, failed: map } };
+  doc.paths['/items'] = {
+    post: {
+      operationId: 'createItems',
+      requestBody: {
+        required: true,
+        content: json({ type: 'array', items: item, minItems: 1, maxItems: 50 }),
+      },
+      responses: { 200: { description: 'Write report', content: json(report) } },
+    },
+  };
+  doc.paths['/items/{itemKey}'] = {
+    parameters: [itemKey],
+    get: {
+      operationId: 'getItem',
+      responses: {
+        200: {
+          description: 'One item',
+          content: json({ type: 'object', properties: { key: text, version: { type: 'integer' } } }),
+        },
+      },
+    },
+    patch: {
+      operationId: 'updateItem',
+      requestBody: { required: true, content: json({ type: 'object', properties: { key: text, title: text } }) },
+      responses: { 204: { description: 'Updated' } },
+    },
+    delete: { operationId: 'deleteItem', responses: { 204: { description: 'Deleted' } } },
+  };
+  return doc;
+}
+const byId = (contract, id) => contract.operations.find((o) => o.id === id);
+
+test('a required JSON array body becomes one whole-body input; optional or untyped arrays stay gaps', () => {
+  const doc = writes();
+  const { contract, issues } = normalize(doc, { fields: ['key'] });
+  assert.deepEqual(issues, []);
+  assert.deepEqual(byId(contract, 'createItems').parameters, [
+    {
+      name: 'body',
+      in: 'body',
+      required: true,
+      root: true,
+      schema: doc.paths['/items'].post.requestBody.content['application/json'].schema,
+    },
+  ]);
+  const item = { type: 'object', properties: { title: text } };
+  for (const body of [
+    { content: json({ type: 'array', items: item }) },
+    { required: true, content: json({ type: 'array', items: { type: 'object', additionalProperties: true } }) },
+    { required: true, content: json({ type: 'array', items: { type: 'object', properties: {} } }) },
+    { required: true, content: json({ type: 'array', items: { type: 'array', items: text } }) },
+  ])
+    reject('BODY_UNSUPPORTED', (d, o) => (d.paths['/widgets'] = { post: { ...o, requestBody: body } }));
+  // A whole-body input cannot shadow, or be shadowed by, a parameter of the same name.
+  reject('PARAMETER_UNSUPPORTED', (d, o) => {
+    d.paths['/widgets'] = {
+      post: {
+        ...o,
+        parameters: [{ name: 'body', in: 'query', schema: text }],
+        requestBody: { required: true, content: json({ type: 'array', items: item }) },
+      },
+    };
+  });
+});
+
+test('a documented 204 without content is an empty success; 205 or a 204 with content stay gaps', () => {
+  const { contract, issues } = normalize(writes(), { fields: ['key'] });
+  assert.deepEqual(issues, []);
+  for (const id of ['updateItem', 'deleteItem']) {
+    assert.equal(byId(contract, id).status, 204);
+    assert.deepEqual(byId(contract, id).response, {});
+  }
+  for (const responses of [
+    { 205: { description: 'Reset' } },
+    { 204: { description: 'Deleted', content: json(text) } },
+    { 204: { description: 'Deleted' }, 200: { description: 'Other', content: json(text) } },
+  ])
+    reject('RESPONSE_UNSUPPORTED', (d, o) => (d.paths['/widgets'] = { delete: { ...o, responses } }));
+});
+
+test('a reviewed `key` JSON field is accepted in bodies and responses, never as a query, header or path name', () => {
+  const blocked = normalize(writes());
+  assert.deepEqual(
+    blocked.issues.map((i) => [i.code, i.location]),
+    [
+      ['SCHEMA_UNSUPPORTED', '#/paths/~1items~1{itemKey}/get'],
+      ['SCHEMA_UNSUPPORTED', '#/paths/~1items~1{itemKey}/patch'],
+    ],
+  );
+  const { contract } = normalize(writes(), { fields: ['key'] });
+  assert.deepEqual(Object.keys(byId(contract, 'getItem').response.properties), ['key', 'version']);
+  assert.deepEqual(
+    byId(contract, 'updateItem').parameters.map((p) => [p.name, p.in]),
+    [['itemKey', 'path'], ['key', 'body'], ['title', 'body']],
+  );
+  for (const where of ['query', 'header']) {
+    const doc = minimal();
+    get(doc).parameters = [{ name: 'key', in: where, schema: text }];
+    const result = normalize(doc, { fields: ['key'] });
+    assert.equal(result.issues[0].code, 'PARAMETER_UNSUPPORTED');
+  }
+  const doc = minimal();
+  get(doc).responses[200].content = json({ type: 'object', properties: { apiKey: text } });
+  assert.equal(normalize(doc, { fields: ['key'] }).issues[0].code, 'SCHEMA_UNSUPPORTED');
+  for (const fields of [['apiKey'], ['token'], ['password'], 'key', [1]])
+    assert.throws(() => normalize(minimal(), { fields }), /POLICY_FIELD/);
+});

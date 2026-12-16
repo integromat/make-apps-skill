@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 // Only these three fully reviewed, synthetic modules may execute. The CLI has no code execution mode.
@@ -265,5 +267,208 @@ test('raw business errors and parsed business errors receive the same verdict', 
     const f = cases.find((t) => t.operation === 'getAccount' && t.expect.error);
     f.response = { status: 200, raw: JSON.stringify(bad) };
     assert.deepEqual(replay(records.files, records.contract, cases).issues, []);
+  }
+});
+
+// Synthetic library API with array creates, 204 writes and a provider field called `key`.
+function library() {
+  const text = { type: 'string' };
+  const json = (schema) => ({ 'application/json': { schema } });
+  const itemKey = { name: 'itemKey', in: 'path', required: true, schema: text };
+  const version = { name: 'If-Unmodified-Since-Version', in: 'header', required: true, schema: text };
+  const item = {
+    type: 'object',
+    properties: { itemType: text, title: text, tags: { type: 'array', items: text } },
+    required: ['itemType'],
+  };
+  const map = { type: 'object', additionalProperties: true };
+  const report = { type: 'object', properties: { successful: map, failed: map } };
+  return {
+    openapi: '3.1.0',
+    info: { title: 'Library', version: '3' },
+    servers: [{ url: 'https://library.example.test' }],
+    security: [{ libraryKey: [] }],
+    components: { securitySchemes: { libraryKey: { type: 'apiKey', in: 'header', name: 'Library-API-Key' } } },
+    paths: {
+      '/keys/current': {
+        get: {
+          operationId: 'getCurrentKey',
+          responses: { 200: { description: 'Key', content: json({ type: 'object', properties: { userID: { type: 'integer' } } }) } },
+        },
+      },
+      '/items': {
+        post: {
+          operationId: 'createItems',
+          requestBody: { required: true, content: json({ type: 'array', items: item, minItems: 1, maxItems: 50 }) },
+          responses: { 200: { description: 'Write report', content: json(report) } },
+        },
+      },
+      '/items/{itemKey}': {
+        parameters: [itemKey],
+        get: {
+          operationId: 'getItem',
+          responses: {
+            200: {
+              description: 'Item',
+              content: json({ type: 'object', properties: { key: text, version: { type: 'integer' } }, additionalProperties: true }),
+            },
+          },
+        },
+        patch: {
+          operationId: 'updateItem',
+          parameters: [version],
+          requestBody: { required: true, content: json({ type: 'object', properties: { key: text, title: text } }) },
+          responses: { 204: { description: 'Updated' } },
+        },
+        delete: { operationId: 'deleteItem', parameters: [version], responses: { 204: { description: 'Deleted' } } },
+      },
+    },
+  };
+}
+const libraryPolicy = {
+  name: 'library',
+  effects: { getCurrentKey: 'read', createItems: 'create', getItem: 'read', updateItem: 'update', deleteItem: 'delete' },
+  probe: { operation: 'getCurrentKey', field: 'userID' },
+  generic: ['getCurrentKey'],
+  fields: ['key'],
+};
+const at = 'https://library.example.test';
+const auth = { 'Library-API-Key': 'TEST_KEY' };
+const written = { 'Library-API-Key': 'TEST_KEY', 'Content-Type': 'application/json' };
+const guard = { 'If-Unmodified-Since-Version': '7' };
+const libraryTraces = [
+  { operation: '$connection', request: { method: 'GET', url: at + '/keys/current', headers: auth },
+    response: { status: 200, body: { userID: 1 } }, expect: { authorized: true } },
+  { operation: '$connection', request: { method: 'GET', url: at + '/keys/current', headers: auth },
+    response: { status: 403, raw: '"Invalid key"' }, expect: { error: true } },
+  { operation: 'getCurrentKey', request: { method: 'GET', url: at + '/keys/current', headers: auth },
+    response: { status: 200, body: { userID: 1 } }, expect: { statusCode: 200, data: { userID: 1 } } },
+  { operation: 'getCurrentKey', request: { method: 'GET', url: at + '/keys/current', headers: auth },
+    response: { status: 429, body: { error: 'slow down' } }, expect: { error: true } },
+  { operation: 'arbitraryCall', input: { url: '/keys/current', method: 'GET' },
+    request: { method: 'GET', url: at + '/keys/current', headers: auth },
+    response: { status: 200, body: { userID: 1 } }, expect: { statusCode: 200, headers: {}, body: { userID: 1 } } },
+  { operation: 'arbitraryCall', input: { url: '/keys/current', method: 'GET' },
+    request: { method: 'GET', url: at + '/keys/current', headers: auth },
+    response: { status: 403, raw: '"Forbidden"' }, expect: { error: true } },
+  { operation: 'createItems', input: { body: [{ itemType: 'book', title: 'A', tags: [] }] },
+    request: { method: 'POST', url: at + '/items', headers: written, body: [{ itemType: 'book', title: 'A', tags: [] }] },
+    response: { status: 200, body: { successful: { 0: { key: 'ABCD2345' } }, failed: {} } },
+    expect: { statusCode: 200, data: { successful: { 0: { key: 'ABCD2345' } }, failed: {} } } },
+  { operation: 'createItems', input: { body: [{ itemType: 'note' }, { itemType: 'book' }] },
+    request: { method: 'POST', url: at + '/items', headers: written, body: [{ itemType: 'note' }, { itemType: 'book' }] },
+    response: { status: 413, raw: '"Too many items"' }, expect: { error: true } },
+  { operation: 'getItem', input: { itemKey: 'ABCD2345' },
+    request: { method: 'GET', url: at + '/items/ABCD2345', headers: auth },
+    response: { status: 200, body: { key: 'ABCD2345', version: 7, data: { title: '' } } },
+    expect: { statusCode: 200, data: { key: 'ABCD2345', version: 7, data: { title: '' } } } },
+  { operation: 'getItem', input: { itemKey: 'ZZZZ9999' },
+    request: { method: 'GET', url: at + '/items/ZZZZ9999', headers: auth },
+    response: { status: 404, raw: '"Not found"' }, expect: { error: true } },
+  { operation: 'updateItem', input: { itemKey: 'ABCD2345', If_Unmodified_Since_Version: '7', key: 'ABCD2345', title: 'B' },
+    request: { method: 'PATCH', url: at + '/items/ABCD2345', headers: { ...written, ...guard }, body: { key: 'ABCD2345', title: 'B' } },
+    response: { status: 204 }, expect: { statusCode: 204 } },
+  { operation: 'updateItem', input: { itemKey: 'ABCD2345', If_Unmodified_Since_Version: '7', title: 'B' },
+    request: { method: 'PATCH', url: at + '/items/ABCD2345', headers: { ...written, ...guard }, body: { title: 'B' } },
+    response: { status: 412, raw: '"Item has been modified"' }, expect: { error: true } },
+  { operation: 'deleteItem', input: { itemKey: 'ABCD2345', If_Unmodified_Since_Version: '7' },
+    request: { method: 'DELETE', url: at + '/items/ABCD2345', headers: { ...auth, ...guard } },
+    response: { status: 204 }, expect: { statusCode: 204 } },
+  { operation: 'deleteItem', input: { itemKey: 'ABCD2345', If_Unmodified_Since_Version: '7' },
+    request: { method: 'DELETE', url: at + '/items/ABCD2345', headers: { ...auth, ...guard } },
+    response: { status: 412, raw: '"Item has been modified"' }, expect: { error: true } },
+];
+async function buildLibrary(t, spec = library(), policy = libraryPolicy) {
+  const dir = mkdtempSync(join(tmpdir(), 'factory-library-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const put = (name, value) => {
+    writeFileSync(join(dir, name), JSON.stringify(value));
+    return join(dir, name);
+  };
+  return build({
+    openapi: put('library.json', spec),
+    policy: put('policy.json', policy),
+    fixtures: put('traces.json', libraryTraces),
+  });
+}
+test('array bodies, 204 writes and a reviewed `key` field compile and match independent cases', async (t) => {
+  const lib = await buildLibrary(t);
+  assert.deepEqual(lib.report.issues, []);
+  assert.equal(lib.report.status, 'fixture-matched');
+  assert.deepEqual(
+    lib.report.coverage.map((x) => [x.operation, x.success, x.rejection]),
+    [
+      ['$connection', 1, 1],
+      ['getCurrentKey', 1, 1],
+      ['createItems', 1, 1],
+      ['getItem', 1, 1],
+      ['updateItem', 1, 1],
+      ['deleteItem', 1, 1],
+      ['arbitraryCall', 1, 1],
+    ],
+  );
+  const { files } = lib;
+  assert.equal(files['endpoints/createItems/api.imljson'].body, '{{parameters.body}}');
+  assert.deepEqual(files['modules/createItems/api.imljson'].input, { body: '{{parameters.body}}' });
+  const [field] = files['modules/createItems/expect.imljson'];
+  assert.equal(field.type, 'array');
+  assert.deepEqual(field.spec.spec.map((f) => f.name), ['itemType', 'title', 'tags']);
+  for (const id of ['updateItem', 'deleteItem']) {
+    const api = files['endpoints/' + id + '/api.imljson'];
+    assert.equal(api.response.valid.condition, '{{statusCode === 204}}');
+    assert.deepEqual(api.response.output, {});
+    assert.deepEqual(files['endpoints/' + id + '/outputParameters.imljson'], []);
+    assert.deepEqual(files['modules/' + id + '/interface.imljson'], []);
+    assert.equal(files['modules/' + id + '/api.imljson'].response.output, '{{body}}');
+  }
+  assert.deepEqual(files['endpoints/updateItem/api.imljson'].body, {
+    key: '{{parameters.key}}',
+    title: '{{parameters.title}}',
+  });
+  assert.deepEqual(
+    files['endpoints/getItem/outputParameters.imljson'].map((f) => f.name),
+    ['key', 'version'],
+  );
+  // Without the reviewed field list, both `key` operations stay visible gaps.
+  const { fields, ...unreviewed } = libraryPolicy;
+  const blocked = await buildLibrary(t, library(), unreviewed);
+  assert.deepEqual(blocked.report.operations, ['getCurrentKey', 'createItems', 'deleteItem']);
+  assert.deepEqual(
+    blocked.report.issues.filter((i) => i.code === 'SCHEMA_UNSUPPORTED').map((i) => i.location),
+    ['#/paths/~1items~1{itemKey}/get', '#/paths/~1items~1{itemKey}/patch'],
+  );
+});
+test('array, 204 and `key` mappings reject wrapped bodies, body-reading checks and payloads on 204', async (t) => {
+  const lib = await buildLibrary(t);
+  const mutations = [
+    ['endpoints/createItems/api', (a) => (a.body = ['{{parameters.body}}'])],
+    ['endpoints/createItems/api', (a) => (a.body = { body: '{{parameters.body}}' })],
+    ['modules/createItems/api', (a) => (a.input = { items: '{{parameters.body}}' })],
+    ['endpoints/deleteItem/api', (a) => (a.response.valid.condition = '{{statusCode === 200}}')],
+    ['endpoints/deleteItem/api', (a) => (a.response.valid.condition = '{{true}}')],
+    ['endpoints/deleteItem/api', (a) => (a.response.output = '{{body}}')],
+    ['endpoints/updateItem/api', (a) => delete a.body.key],
+    ['endpoints/getItem/api', (a) => (a.response.valid.condition = '{{statusCode === 204}}')],
+  ];
+  for (const [path, mutate] of mutations) {
+    const files = structuredClone(lib.files);
+    mutate(files[path + '.imljson']);
+    assert.ok(replay(files, lib.contract, libraryTraces).issues.length > 0, path);
+  }
+  for (const edit of [
+    (f) => (f.response.body = { deleted: true }),
+    (f) => (f.response.raw = '""'),
+    (f) => (f.expect = { statusCode: 204, data: {} }),
+    (f) => (f.expect = { statusCode: 200 }),
+  ]) {
+    const cases = structuredClone(libraryTraces);
+    edit(cases.find((f) => f.operation === 'deleteItem' && !f.expect.error));
+    assert.ok(replay(lib.files, lib.contract, cases).issues.length > 0);
+  }
+  for (const body of [[], [{ title: 'no type' }], {}, Array(51).fill({ itemType: 'note' })]) {
+    const f = structuredClone(libraryTraces.find((x) => x.operation === 'createItems'));
+    f.input.body = body;
+    for (const viaModule of [false, true])
+      assert.throws(() => exercise(lib.files, f, viaModule), /INPUT_SCHEMA/);
   }
 });
