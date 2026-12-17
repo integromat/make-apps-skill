@@ -36,6 +36,14 @@ An expression replacing an entire `headers` collection replaces inherited header
 Use the documented `"{{...}}"` collection merge when adding computed headers, and
 check collision behavior rather than assuming authorization survives every override.
 
+**Partner telemetry headers.** Some technology partnerships require a specific HTTP header
+so the partner can recognize and count traffic from Make: an arbitrary header (for example a
+partner or integration ID) or an overridden `User-Agent`. Before building, ask the user
+whether the partnership requires such a header, and check the provider's partner or
+integration docs for one. Put it in Base so every module and RPC sends it, repeat it in the
+connection's validation request (connections do not inherit Base), and make sure no module
+replaces the whole `headers` collection and drops it.
+
 Sources: [Base](https://developers.make.com/custom-apps-documentation/app-components/base.md),
 [Advanced inheritance](https://developers.make.com/custom-apps-documentation/app-components/base/advanced-inheritance.md),
 [Connection inheritance and CA configuration](https://developers.make.com/custom-apps-documentation/other/https-custom-ca.md).
