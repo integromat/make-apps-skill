@@ -124,7 +124,7 @@ export function emit(contract, policy = {}, initialIssues = []) {
       .slice(0, 62);
   if (!/^[a-z0-9][a-z0-9-]{1,62}$/.test(name)) throw Error('APP_NAME_REQUIRED');
   const byId = new Map(operations.map((op) => [op.id, op]));
-  const known = new Set(['name', 'effects', 'probe', 'generic', 'samples', 'lists', 'reference']);
+  const known = new Set(['name', 'effects', 'probe', 'generic', 'samples', 'lists', 'reference', 'fields']);
   if (Object.keys(policy).some((k) => !known.has(k))) throw Error('POLICY_KEY');
   const reference = policy.reference === undefined ? undefined : referenceUrl(policy.reference);
   for (const key of ['effects', 'samples', 'lists'])
@@ -240,7 +240,8 @@ export function emit(contract, policy = {}, initialIssues = []) {
     manifest.operations.push(op);
     const shape = list ? source.response?.properties?.[list]?.items : source?.response;
     const fields = list ? resourceFields(shape) : output;
-    const wrap = !fields.some((field) => field.name);
+    // A 204 has no resource: the module returns the Endpoint's empty object as is.
+    const wrap = source?.status !== 204 && !fields.some((field) => field.name);
     const value = list ? '{{item}}' : '{{body}}';
     const example = list ? (Array.isArray(sample?.[list]) ? sample[list][0] : undefined) : sample;
     for (const [k, v] of Object.entries({ api, inputParameters: input, outputParameters: output, scope: [] }))
@@ -294,6 +295,7 @@ export function emit(contract, policy = {}, initialIssues = []) {
     const input = [],
       expect = [],
       body = {},
+      whole = [],
       query = { ...qs },
       specific = {};
     const names = new Set();
@@ -319,6 +321,7 @@ export function emit(contract, policy = {}, initialIssues = []) {
           common.validate = { pattern: guard };
         }
       } else if (param.in === 'query') query[param.name] = ref(field);
+      else if (param.in === 'body' && param.root) whole.push(ref(field));
       else if (param.in === 'body') body[param.name] = ref(field);
       else if (param.in === 'header') {
         if (schema.type !== 'string') throw Error('HEADER_TYPE');
@@ -329,7 +332,9 @@ export function emit(contract, policy = {}, initialIssues = []) {
       expect.push({ ...common, ...form(param.schema) });
     }
     if (/[{}]/.test(url.replaceAll(/\{\{encodeURL\(parameters\.\w+\)\}\}/g, ''))) throw Error('UNBOUND_PATH');
-    if (op.method === 'GET' && Object.keys(body).length) throw Error('GET_BODY');
+    if (op.method === 'GET' && (Object.keys(body).length || whole.length)) throw Error('GET_BODY');
+    if (whole.length > 1 || (whole.length && Object.keys(body).length)) throw Error('BODY_COLLISION');
+    const empty = op.status === 204;
     const api = {
       url,
       method: op.method,
@@ -339,18 +344,20 @@ export function emit(contract, policy = {}, initialIssues = []) {
       ...(!confirmed ? { condition: false } : {}),
       ...(op.method === 'GET'
         ? {}
-        : { type: 'json', body: Object.keys(body).length ? body : '{{undefined}}' }),
+        : { type: 'json', body: whole[0] ?? (Object.keys(body).length ? body : '{{undefined}}') }),
       response: {
         type: 'json',
         valid: {
-          condition:
-            '{{statusCode === ' +
-            op.status +
-            ' && body != null && !body.error && body.success !== false && body.ok !== false}}',
+          // A 204 carries no body to inspect. Its Endpoint returns an empty object.
+          condition: empty
+            ? '{{statusCode === 204}}'
+            : '{{statusCode === ' +
+              op.status +
+              ' && body != null && !body.error && body.success !== false && body.ok !== false}}',
           message: 'Unexpected provider response.',
         },
         error,
-        output: '{{body}}',
+        output: empty ? {} : '{{body}}',
       },
     };
     const sample = Object.hasOwn(policy.samples ?? {}, op.id) ? policy.samples[op.id] : undefined;

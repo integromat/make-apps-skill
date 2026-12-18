@@ -50,7 +50,10 @@ function resolve(value, ctx) {
     );
   return value;
 }
+// A 204 rule checks only the status. The caller rejects any payload on such a response.
+const emptySuccess = (api) => api.response.valid?.condition === '{{statusCode === 204}}';
 function validates(api, statusCode, body) {
+  if (emptySuccess(api)) return statusCode === 204;
   const rule = api.response.valid?.condition;
   const found =
     /^\{\{statusCode === (\d{3}) && (?:body\.(\w+) != null && )?body != null && !body\.error && body\.success !== false && body\.ok !== false\}\}$/.exec(
@@ -218,6 +221,18 @@ export function exercise(files, fixture, viaModule = false) {
     check(same(fixture.expect, { authorized: true }), 'EXPECTED_AUTH');
     return 'accepted';
   }
+  if (emptySuccess(api)) {
+    check(!probe && !generic && res.body === undefined, 'UNEXPECTED_PAYLOAD');
+    check(same(fixture.expect, { statusCode: 204 }) && same(api.response.output, {}), 'OUTPUT_MISMATCH');
+    if (viaModule) {
+      check(!mod.response.iterate && fixture.expectBundles === undefined, 'LIST_NOT_MAPPED');
+      check(
+        mod.response.output === '{{body}}' && same(files[ep + 'outputParameters.imljson'], []),
+        'OUTPUT_MISMATCH',
+      );
+    }
+    return 'accepted';
+  }
   const direct = resolve(api.response.output, { ...ctx, ...res });
   // Named fixtures assert the real HTTP status and the unchanged resource.
   // Inline execution exposes only the resource and a synthetic success status.
@@ -293,7 +308,7 @@ export function replay(files, contract, fixtures) {
       if (row.operation !== '$connection')
         check(exercise(files, fixture, true) === outcome, 'MODULE_DIVERGENCE');
       if (outcome === 'accepted') {
-        check(inputAjv.validate(op.response, body), 'RESPONSE_SCHEMA');
+        check(op.status === 204 ? body === undefined : inputAjv.validate(op.response, body), 'RESPONSE_SCHEMA');
         row.success++;
       } else {
         check(

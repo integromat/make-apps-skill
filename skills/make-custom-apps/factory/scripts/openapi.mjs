@@ -17,6 +17,13 @@ const credentials =
   /(?:auth(?:orization|entication)?|apikey|accesskey|secret(?:key)?|password|passwd|token|credentials?|signature|sessionid|privatekey)$/;
 const credential = (k) =>
   k === 'key' || (credentials.test(k) && !/^(?:next|prev|previous)?pagetoken$/.test(k));
+// Names a reviewer may accept as provider JSON fields through policy.fields.
+// They stay blocked as query, header and path names, where they usually carry credentials.
+const ambiguous = new Set(['key']);
+function reviewedFields(fields = []) {
+  if (!Array.isArray(fields) || !fields.every((f) => ambiguous.has(f))) throw Error('POLICY_FIELD');
+  return new Set(fields);
+}
 const methods = new Set(['get', 'post', 'put', 'patch', 'delete']);
 const pathInfo = new Set(['summary', 'description', 'parameters', 'servers']);
 const schemaKeys = new Set(
@@ -77,7 +84,8 @@ function origin(servers) {
   return u.origin + path.replace(/\/$/, '');
 }
 
-function decoder(document) {
+function decoder(document, fields) {
+  const sensitive = (k) => !fields.has(k) && credential(compact(k));
   let remaining = 20000;
   function resolve(value) {
     const seen = new Set();
@@ -135,7 +143,7 @@ function decoder(document) {
         requireThat(
           (input ? token : wire).test(k) &&
             !forbidden.has(k.toLowerCase()) &&
-            !credential(compact(k)) &&
+            !sensitive(k) &&
             !['cookie', 'setcookie'].includes(compact(k)),
           'SCHEMA_UNSUPPORTED',
           'Review sensitive or unsafe JSON field names before mapping.',
@@ -320,19 +328,19 @@ function decoder(document) {
     }
     const names = new Set(),
       parameters = [];
-    function add(name, where, required, shape) {
+    function add(name, where, required, shape, root = false) {
       const k = compact(name);
       requireThat(
         (where === 'header' ? wire : token).test(name) &&
           !forbidden.has(name.toLowerCase()) &&
           !transport.test(k) &&
-          !credential(k) &&
+          !(where === 'body' && !root ? sensitive(name) : credential(k)) &&
           !names.has(k) &&
           (!auth.name || compact(auth.name) !== k),
         ...err,
       );
       names.add(k);
-      parameters.push({ name, in: where, required, schema: shape });
+      parameters.push({ name, in: where, required, ...(root ? { root } : {}), schema: shape });
     }
     const slots = new Set(Array.from(path.matchAll(/\{([^}]+)\}/g), (m) => m[1]));
     for (const p of merged.values()) {
@@ -352,7 +360,10 @@ function decoder(document) {
     requireThat(!slots.size, ...err);
     if (owns(op, 'requestBody')) {
       const body = resolve(op.requestBody);
-      const why = ['BODY_UNSUPPORTED', 'Use a JSON object request with unambiguous fields and requiredness.'];
+      const why = [
+        'BODY_UNSUPPORTED',
+        'Use a JSON object, or a required array of such objects, with unambiguous fields and requiredness.',
+      ];
       requireThat(
         record(body) &&
           (!owns(body, 'required') || typeof body.required === 'boolean') &&
@@ -361,35 +372,40 @@ function decoder(document) {
         ...why,
       );
       const spec = schema(body.content['application/json'].schema, true);
-      requireThat(
-        spec.type === 'object' &&
-          Object.keys(spec.properties).length > 0 &&
-          (!spec.required?.length || body.required === true) &&
-          !spec.additionalProperties &&
-          !owns(spec, 'minProperties') &&
-          !owns(spec, 'maxProperties'),
-        ...why,
-      );
-      for (const [name, shape] of Object.entries(spec.properties))
-        add(name, 'body', spec.required?.includes(name) ?? false, shape);
+      const fixed = (o) =>
+        o.type === 'object' &&
+        Object.keys(o.properties).length > 0 &&
+        !o.additionalProperties &&
+        !owns(o, 'minProperties') &&
+        !owns(o, 'maxProperties');
+      if (spec.type === 'array') {
+        // The whole array is one reviewed input, sent unchanged as the request body.
+        requireThat(body.required === true && fixed(spec.items), ...why);
+        add('body', 'body', true, spec, true);
+      } else {
+        requireThat(fixed(spec) && (!spec.required?.length || body.required === true), ...why);
+        for (const [name, shape] of Object.entries(spec.properties))
+          add(name, 'body', spec.required?.includes(name) ?? false, shape);
+      }
     }
     return parameters;
   }
 
-  function output(op) {
+  function output(op, method) {
     const err = [
       'RESPONSE_UNSUPPORTED',
-      'Choose one explicit successful JSON response. Empty or alternate media types need review.',
+      'Choose one explicit successful JSON response, or a 204 without content for a write. Other media types need review.',
     ];
     requireThat(record(op.responses), ...err);
     const statuses = Object.keys(op.responses).filter((k) => /^2\d\d$/.test(k));
-    requireThat(
-      statuses.length === 1 && !['204', '205'].includes(statuses[0]) && !owns(op.responses, '2XX'),
-      ...err,
-    );
+    requireThat(statuses.length === 1 && statuses[0] !== '205' && !owns(op.responses, '2XX'), ...err);
     const status = Number(statuses[0]),
       success = resolve(op.responses[status]);
     requireThat(record(success), ...err);
+    if (status === 204) {
+      requireThat(method !== 'get' && !owns(success, 'content'), ...err);
+      return { status, response: {} };
+    }
     if (!owns(success, 'content')) return { status, response: {} };
     const content = success.content;
     requireThat(
@@ -419,7 +435,8 @@ function operationId(path, method) {
           .slice(0, 12);
 }
 
-export function normalize(document) {
+export function normalize(document, options = {}) {
+  const fields = reviewedFields(options.fields);
   const contract = { title: '', version: '', baseUrl: '', auth: { type: 'none' }, operations: [] };
   const issues = [];
   const issue = (code, location, message) => issues.push({ code, location, message });
@@ -440,7 +457,7 @@ export function normalize(document) {
   }
   contract.title = document.info.title;
   contract.version = document.info.version;
-  const { resolve, policy, inputs, output } = decoder(document);
+  const { resolve, policy, inputs, output } = decoder(document, fields);
   const candidates = [];
   let primary;
   try {
@@ -526,13 +543,14 @@ export function normalize(document) {
           'Choose a unique, non-reserved operation ID.',
         );
         const parameters = inputs(path, item, op, selected.auth);
-        const { status, response } = output(op);
+        const { status, response } = output(op, method);
         if (
-          !response.type ||
-          (response.type === 'object' &&
-            !Object.keys(response.properties).length &&
-            !record(response.additionalProperties) &&
-            response.additionalProperties !== false)
+          status !== 204 &&
+          (!response.type ||
+            (response.type === 'object' &&
+              !Object.keys(response.properties).length &&
+              !record(response.additionalProperties) &&
+              response.additionalProperties !== false))
         )
           issue(
             'RESPONSE_UNKNOWN',

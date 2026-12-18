@@ -130,7 +130,7 @@ const identity = (o) => [
   o.method,
   o.path,
   o.parameters
-    .map((p) => [p.in, p.name, p.required, p.schema])
+    .map((p) => [p.in, p.name, p.required, p.schema, p.root === true])
     .sort((a, b) => String(a).localeCompare(String(b), 'en')),
 ];
 export function reconcile(initial, reference) {
@@ -193,7 +193,7 @@ export async function build(options) {
     );
   }
   const initial = input.document
-    ? normalize(clean(input.document))
+    ? normalize(clean(input.document), { fields: policy.fields })
     : { contract: { operations: [] }, issues: [] };
   initial.issues.unshift(...input.issues);
   let normalized = initial;
@@ -201,7 +201,7 @@ export async function build(options) {
     const raw = sourceFile(options.against);
     const provider = parse(raw);
     normalized = reconcile(initial, {
-      ...normalize(provider),
+      ...normalize(provider, { fields: policy.fields }),
       explicitPublic: Array.isArray(provider.security) && provider.security.length === 0,
     });
     source.comparison = { sha256: hash(raw), matched: normalized.matched };

@@ -49,6 +49,17 @@ node scripts/factory.mjs --docs examples/hacker-news.md --out "$work/docs"
   in JSON or YAML. For Markdown, include one fenced OpenAPI block. For prose, use the route
   hints to write a narrow, reviewed specification with source locations. Preserve the
   original report and account for omitted operations. Never invent authentication or responses.
+- **Write shapes.** A required JSON array request body becomes one whole-body input named
+  `body`. Its items must be objects with declared properties. The Endpoint sends that input
+  unchanged, so a bulk create such as `[{...}]` needs no hand edit. A `POST`, `PUT`, `PATCH` or
+  `DELETE` that documents only `204` without content returns `{}` from the Endpoint, and its
+  module returns an empty bundle. A fixture for it has no response body and expects
+  `{statusCode: 204}`. Any payload on such a response fails the replay.
+- **Provider fields named `key`.** The factory treats `key` as a credential name by default.
+  If provider evidence shows that `key` is a record identifier, list it in the policy as
+  `"fields": ["key"]`. The policy then accepts it in JSON request bodies and responses. It stays
+  blocked as a query, header or path parameter. No other name can be listed. Never map
+  a response field that echoes the API key.
 - **Independent contract.** Supply `--against` with a separate OpenAPI document. Check versions,
   server, parameters, request bodies and response shapes. Keep discrepancies visible. A stale
   route copied from a package can pass a test derived from the same package.
